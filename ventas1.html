@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Tienda - Xonacatlán</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <style>
+    :root{
+      --bg: linear-gradient(135deg, #fdf1f1 0%, #e8f2ff 100%);
+      --card: rgba(255,255,255,0.6);
+      --accent: #ffb3a7;
+      --accent2: #a7c7ff;
+      --text-main: #2d2d2d;
+      --muted: #666;
+      --radius: 16px;
+      --shadow: 0 8px 20px rgba(0,0,0,0.08);
+    }
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{
+      font-family:'Poppins', 'Segoe UI', Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+      padding-top: 80px; /* Espacio para la navbar fija */
+    }
+
+    /* ===== BARRA DE NAVEGACIÓN ===== */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      background-color: #630a10;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      z-index: 1000;
+      height: 64px;
+    }
+    
+    .navbar-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 100%;
+    }
+    
+    .navbar-logo {
+      color: #f9d423;
+      font-size: 1.25rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      text-decoration: none;
+    }
+    
+    .navbar-logo i {
+      margin-right: 8px;
+    }
+    
+    .navbar-menu {
+      display: flex;
+      gap: 12px;
+    }
+    
+    .nav-link {
+      display: flex;
+      align-items: center;
+      color: #f9d423;
+      text-decoration: none;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    
+    .nav-link:hover {
+      background-color: #991b1b;
+    }
+    
+    .nav-link i {
+      margin-right: 4px;
+      font-size: 0.9rem;
+    }
+    
+    .navbar-toggle {
+      display: none;
+      background: none;
+      border: none;
+      color: #f9d423;
+      font-size: 1.25rem;
+      cursor: pointer;
+      padding: 8px;
+    }
+    
+    @media (max-width: 768px) {
+      .navbar-menu {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background-color: #630a10;
+        flex-direction: column;
+        padding: 10px 0;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      }
+      
+      .navbar-menu.active {
+        display: flex;
+      }
+      
+      .nav-link {
+        padding: 12px 20px;
+      }
+      
+      .navbar-toggle {
+        display: block;
+      }
+    }
+
+    /* ===== CONTENIDO PRINCIPAL ===== */
+    .container{
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* HEADER */
+    header{
+      display:flex;align-items:center;justify-content:space-between;
+      margin-bottom:30px;
+      background:rgba(255,255,255,0.6);
+      padding:15px 25px;border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+    .brand{display:flex;align-items:center;gap:15px;}
+    .logo{
+      width:60px;height:60px;border-radius:14px;overflow:hidden;
+      background:linear-gradient(135deg,var(--accent),var(--accent2));
+      display:flex;align-items:center;justify-content:center;
+    }
+    .logo img{width:100%;height:100%;object-fit:cover;}
+    .brand h1{font-size:22px;margin-bottom:4px;color:#222;}
+    .brand p{color:var(--muted);font-size:13px;}
+
+    .controls{display:flex;gap:10px;}
+    .btn{
+      border:none;padding:10px 16px;border-radius:10px;cursor:pointer;font-weight:600;
+      transition:0.25s;
+    }
+    .btn.primary{
+      background:linear-gradient(90deg,var(--accent),var(--accent2));
+      color:#fff;
+      box-shadow:0 6px 20px rgba(255,160,160,0.3);
+    }
+    .btn.primary:hover{opacity:0.9;transform:scale(1.03);}
+    .btn.secondary{
+      background:transparent;
+      border:1px solid rgba(0,0,0,0.1);
+      color:#444;
+    }
+    .btn.secondary:hover{background:rgba(255,255,255,0.5);}
+
+    main{
+      display:grid;grid-template-columns:1fr 300px;gap:25px;
+    }
+    @media(max-width:900px){main{grid-template-columns:1fr;}}
+
+    /* PRODUCTOS */
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+      gap:20px;
+    }
+    .card{
+      background:var(--card);
+      border-radius:var(--radius);
+      padding:14px;
+      display:flex;flex-direction:column;gap:10px;
+      box-shadow:var(--shadow);
+      transition:transform 0.3s, box-shadow 0.3s;
+      backdrop-filter: blur(8px);
+    }
+    .card:hover{transform:translateY(-5px);box-shadow:0 10px 25px rgba(0,0,0,0.1);}
+    .thumb{
+      height:180px;
+      border-radius:12px;
+      overflow:hidden;
+      display:flex;align-items:center;justify-content:center;
+      background:rgba(255,255,255,0.5);
+    }
+    .thumb img{max-width:100%;max-height:100%;object-fit:contain;}
+    .meta{display:flex;justify-content:space-between;align-items:center;}
+    .meta .title{font-weight:700;font-size:15px;color:#222;}
+    .price{color:#e06d5a;font-weight:700;}
+    .desc{color:var(--muted);font-size:13px;}
+    .qty{
+      display:flex;align-items:center;gap:8px;
+      background:rgba(255,255,255,0.6);
+      padding:5px 8px;border-radius:10px;
+    }
+    .qty button{
+      background:none;border:none;color:#333;cursor:pointer;font-weight:700;font-size:16px;
+    }
+    .addbtn{
+      background:linear-gradient(90deg,var(--accent),var(--accent2));
+      border:none;border-radius:10px;
+      padding:8px 12px;font-weight:700;cursor:pointer;color:#fff;
+      transition:0.25s;
+    }
+    .addbtn:hover{opacity:0.9;transform:scale(1.03);}
+    footer.pagefoot{text-align:center;margin-top:30px;color:var(--muted);font-size:13px;}
+
+    /* SIDEBAR */
+    .sidebar{
+      background:rgba(255,255,255,0.6);
+      padding:18px;border-radius:var(--radius);
+      height:fit-content;
+      border:1px solid rgba(255,255,255,0.4);
+      box-shadow:var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+    .summary-row{display:flex;justify-content:space-between;margin-bottom:10px;font-weight:600;color:#333;}
+    .cart-preview{display:flex;flex-direction:column;gap:10px;max-height:300px;overflow:auto;}
+    .cart-item{display:flex;gap:10px;align-items:center;}
+    .cart-item img{width:50px;height:50px;border-radius:8px;object-fit:cover;}
+    .cart-item .info{flex:1;}
+    .cart-item .info .n{font-weight:600;color:#222;}
+    .cart-item .info .p{font-size:13px;color:var(--muted);}
+  </style>
+</head>
+
+<body>
+  <!-- BARRA DE NAVEGACIÓN ÚNICA Y SIMPLE -->
+  <nav class="navbar">
+    <div class="navbar-container">
+      <a href="./in.html" class="navbar-logo">
+        <i class="fas fa-exclamation-triangle"></i> Xonacatlán Interactivo
+      </a>
+      
+      <button class="navbar-toggle" id="mobile-menu-button">
+        <i class="fas fa-bars"></i>
+      </button>
+      
+      <div class="navbar-menu" id="navbar-menu">
+        <a href="./in.html" class="nav-link">
+          <i class="fas fa-home"></i> Inicio
+        </a>
+        <a href="historia.html" class="nav-link">
+          <i class="fas fa-book"></i> Historias
+        </a>
+        <a href="NuestrosSitios.html" class="nav-link">
+          <i class="fas fa-map-pin"></i> Sitios
+        </a>
+        <a href="arte.html" class="nav-link">
+          <i class="fas fa-utensils"></i> Cultura
+        </a>
+        <a href="reseña.html" class="nav-link">
+          <i class="fas fa-comment-dots"></i> Reseña
+        </a>
+        <a href="ventas1.html" class="nav-link">
+          <i class="fas fa-shopping-cart"></i> Carrito
+        </a>
+        <a href="acerca.html" class="nav-link">
+          <i class="fas fa-info-circle"></i> Acerca de
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">
+          <img src="logo2.jpg" alt="Logo Peluches Alacrán" onerror="this.style.display='none'">
+        </div>
+        <div>
+          <h1>Carrito</h1>
+          <p>Lo mejor de Xonacatlán.</p>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="btn primary" id="verCarrito">Ver carrito</button>
+        <button class="btn secondary" id="vaciar">Vaciar carrito</button> 
+      </div>
+    </header>
+
+    <main>
+      <section>
+        <h2 style="margin-bottom:15px;">✨ Nuestros Productos</h2>
+        <div class="grid" id="productosGrid"></div>
+      </section>
+
+      <aside class="sidebar">
+        <h3>Resumen rápido</h3>
+        <div class="summary-row"><span>Artículos</span><span id="count">0</span></div>
+        <div class="summary-row"><span>Total</span><span id="total">$0.00</span></div>
+        <hr style="border:none;height:1px;background:rgba(0,0,0,0.1);margin:10px 0;">
+        <h4 style="font-size:14px;color:#555;margin-bottom:6px;">Carrito</h4>
+        <div id="cartPreview" class="cart-preview"><div class="muted">Aún no hay productos.</div></div>
+        <button class="btn primary" id="goToCart" style="width:100%;margin-top:10px;">Ir al carrito</button>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    // Datos de productos
+    const products = [
+      {id:"p1", name:"Peluche Alacrán", price:299, img:"img/pelu1.jpg", desc:"Diseño exclusivo con detalles bordados y textura ultra suave."},
+      {id:"p2", name:"Peluche Pingüino", price:120, img:"img/pelu2.jpg", desc:"Tierno y elegante, ideal para abrazar o decorar tu habitación."},
+      {id:"p3", name:"Peluche Stitch", price:180, img:"img/pelu12.jpg", desc:"El favorito de muchos, con un acabado de excelente calidad."},
+      {id:"p4", name:"Peluche Charmander", price:250, img:"img/pelu3.jpg", desc:"El dragón más tierno del mundo Pokémon."},
+      {id:"p5", name:"Peluche Capibara", price:220, img:"img/pelu4.jpg", desc:"Suavidad y ternura, el peluche del momento."},
+      {id:"p6", name:"Peluche Gatito", price:190, img:"img/pelu5.jpg", desc:"Un clásico adorable con un toque elegante."},
+
+      // 🎄 Productos navideños
+      {id:"p7", name:"Esferas Navideñas", price:190, img:"img/pelu6.jpg", desc:"Docena, ideal para decorar en Navidad."},
+      {id:"p8", name:"Esferas Navideñas", price:220, img:"img/pelu7.jpg", desc:"El clásicas esferas docena."},
+      {id:"p9", name:"Esferas Navideñas", price:160, img:"img/pelu8.jpg", desc:"Docena de esfereas de colores."},
+
+      // 🍔 Productos de comida
+      {id:"p10", name:"Hamburguesa Clásica", price:75, img:"img/pelu9.jpg", desc:"Hamburguesa artesanal con carne 100% res, queso y vegetales frescos."},
+      {id:"p11", name:"Hamburguesa Doble", price:95, img:"img/pelu10.jpg", desc:"Dos carnes jugosas, doble queso, pan artesanal y aderezo especial."},
+      {id:"p12", name:"Alitas con dos refrescos", price:175, img:"img/pelu11.jpg", desc:"Porción de alitas bañadas en salsa BBQ con el punto perfecto de picante."}
+    ];
+
+    // Funciones del carrito
+    const currency = v => new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(v);
+    const getCart = ()=> JSON.parse(localStorage.getItem('cart')||'[]');
+    const saveCart = cart => { localStorage.setItem('cart',JSON.stringify(cart)); renderCartPreview(); };
+
+    function addToCart(id, qty=1){
+      const cart = getCart();
+      const found = cart.find(i=>i.id===id);
+      if(found) found.qty += qty; else cart.push({id,qty});
+      saveCart(cart); toast(" Añadido al carrito");
+    }
+
+    function renderProducts(){
+      const grid = document.getElementById('productosGrid');
+      grid.innerHTML='';
+      products.forEach(p=>{
+        const div=document.createElement('div');
+        div.className='card';
+        div.innerHTML=`
+          <div class="thumb"><img src="${p.img}" alt="${p.name}" onerror="this.src='placeholder.png'"></div>
+          <div class="meta"><span class="title">${p.name}</span><span class="price">${currency(p.price)}</span></div>
+          <div class="desc">${p.desc}</div>
+          <footer style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;">
+            <div class="qty" data-id="${p.id}">
+              <button class="dec">−</button>
+              <div class="val">1</div>
+              <button class="inc">+</button>
+            </div>
+            <button class="addbtn" data-id="${p.id}">Agregar</button>
+          </footer>`;
+        grid.appendChild(div);
+      });
+
+      document.querySelectorAll('.qty').forEach(q=>{
+        const id=q.dataset.id;
+        const valEl=q.querySelector('.val');
+        q.querySelector('.inc').onclick=()=>valEl.textContent=(+valEl.textContent)+1;
+        q.querySelector('.dec').onclick=()=>{if(+valEl.textContent>1)valEl.textContent=(+valEl.textContent)-1;};
+      });
+      document.querySelectorAll('.addbtn').forEach(b=>{
+        b.onclick=()=>{
+          const id=b.dataset.id;
+          const qty=+document.querySelector(`.qty[data-id="${id}"] .val`).textContent;
+          addToCart(id,qty);
+        };
+      });
+    }
+
+    function renderCartPreview(){
+      const preview=document.getElementById('cartPreview');
+      const cart=getCart();
+      if(!cart.length){preview.innerHTML='<div class="muted">Aún no hay productos.</div>';updateSummary();return;}
+      preview.innerHTML='';
+      cart.forEach(item=>{
+        const p=products.find(x=>x.id===item.id); if(!p)return;
+        const div=document.createElement('div');
+        div.className='cart-item';
+        div.innerHTML=`<img src="${p.img}" alt=""><div class="info"><div class="n">${p.name} x${item.qty}</div><div class="p">${currency(p.price)}</div></div><div>${currency(p.price*item.qty)}</div>`;
+        preview.appendChild(div);
+      });
+      updateSummary();
+    }
+
+    function updateSummary(){
+      const cart=getCart();
+      const count=cart.reduce((s,i)=>s+i.qty,0);
+      const total=cart.reduce((s,i)=>{
+        const p=products.find(x=>x.id===i.id);return s+(p?p.price*i.qty:0);
+      },0);
+      document.getElementById('count').textContent=count;
+      document.getElementById('total').textContent=currency(total);
+    }
+
+    function toast(msg){
+      const t=document.createElement('div');
+      Object.assign(t.style,{
+        position:'fixed',bottom:'20px',right:'20px',
+        background:'rgba(0,0,0,0.8)',color:'#fff',padding:'10px 14px',
+        borderRadius:'10px',fontWeight:'600',boxShadow:'0 4px 10px rgba(0,0,0,0.4)'
+      });
+      t.textContent=msg;document.body.appendChild(t);
+      setTimeout(()=>t.remove(),1800);
+    }
+
+    // JavaScript para el menú móvil
+    document.addEventListener('DOMContentLoaded', () => {
+      const menuButton = document.getElementById('mobile-menu-button');
+      const navbarMenu = document.getElementById('navbar-menu');
+      
+      if (menuButton && navbarMenu) {
+        menuButton.addEventListener('click', () => {
+          navbarMenu.classList.toggle('active');
+        });
+        
+        // Cerrar menú al hacer clic en un enlace
+        document.querySelectorAll('.nav-link').forEach(link => {
+          link.addEventListener('click', () => {
+            navbarMenu.classList.remove('active');
+          });
+        });
+      }
+
+      // Configurar botones del carrito
+      document.getElementById('verCarrito').onclick=()=>window.location='carrito.html';
+      document.getElementById('goToCart').onclick=()=>window.location='carrito.html';
+      document.getElementById('vaciar').onclick=()=>{
+        if(confirm("¿Deseas vaciar el carrito?")){localStorage.removeItem('cart');renderCartPreview();toast("Carrito vaciado");}
+      };
+    });
+
+    // Inicializar
+    renderProducts();
+    renderCartPreview();
+  </script>
+</body>
+</html>

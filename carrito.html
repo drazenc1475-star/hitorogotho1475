@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Carrito De Compras </title>
+  <style>
+    :root{
+      --bg:#fff7fb;
+      --card:#fff;
+      --accent:#ffb6c1; /* rosa pastel */
+      --accent-2:#a7e4d9; /* verde pastel */
+      --muted:#6b7280;
+      --glass: rgba(10,10,10,0.02);
+      --radius:14px;
+      --maxw:980px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;font-family:Inter, system-ui, Arial, "Segoe UI", Roboto;
+      background: linear-gradient(180deg,#fff7fb 0%, #f7fcff 100%);
+      color:#102027;padding:28px;display:flex;justify-content:center;
+    }
+    .wrap{width:100%;max-width:var(--maxw)}
+    header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+    h1{margin:0;font-size:22px}
+    .muted{color:var(--muted);font-size:13px}
+
+    .grid{display:grid;grid-template-columns:1fr 380px;gap:18px}
+    .panel{background:var(--card);padding:16px;border-radius:14px;border:1px solid rgba(0,0,0,0.04);box-shadow:0 6px 20px rgba(16,32,39,0.04)}
+    .items{display:flex;flex-direction:column;gap:12px;max-height:520px;overflow:auto}
+
+    .item{display:flex;gap:12px;align-items:center;padding:10px;border-radius:12px;background:linear-gradient(180deg, rgba(167,228,217,0.12), rgba(255,182,193,0.02))}
+    .item img{width:84px;height:84px;object-fit:cover;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,0.06)}
+    .item .info{flex:1}
+    .item .info .title{font-weight:700}
+    .item .info .desc{color:var(--muted);font-size:13px;margin-top:6px}
+    .item .controls{display:flex;gap:8px;align-items:center}
+    .smallbtn{background:transparent;border:1px solid rgba(0,0,0,0.06);padding:6px 8px;border-radius:8px;color:var(--muted);cursor:pointer}
+
+    form{display:flex;flex-direction:column;gap:10px}
+    label{font-size:13px;color:#123;}
+    input[type="text"], input[type="tel"], textarea, select{
+      width:100%;padding:10px;border-radius:10px;border:1px solid rgba(0,0,0,0.06);background:transparent;color:inherit;
+    }
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .total-line{display:flex;justify-content:space-between;align-items:center;padding:8px 0;font-weight:700}
+
+    .paybtn{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#072022;border:0;padding:12px;border-radius:10px;font-weight:800;cursor:pointer}
+    .linkbtn{background:transparent;border:0;color:var(--muted);text-decoration:underline;cursor:pointer}
+
+    .empty{padding:30px;text-align:center;color:var(--muted);border:2px dashed rgba(0,0,0,0.04);border-radius:12px;background:linear-gradient(180deg,rgba(0,0,0,0.01),transparent)}
+    @media (max-width:900px){ .grid{grid-template-columns:1fr} }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Carrito De Compras</h1>
+        <div class="muted">Revisa tu pedido y completa tus datos para confirmar.</div>
+      </div>
+      <div>
+        <button class="linkbtn" id="volver">← Volver a tienda</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div class="panel">
+        <h3 style="margin-top:0">Productos en tu carrito</h3>
+        <div id="itemsList" class="items">
+          <div class="empty">Tu carrito está vacío. Agrega productos desde la tienda.</div>
+        </div>
+
+        <div style="margin-top:12px">
+          <div class="total-line"><div class="muted">Subtotal</div><div id="subtotal">$0.00</div></div>
+          <div class="total-line"><div class="muted">Envío</div><div id="shipping">$0.00</div></div>
+          <div style="border-top:1px dashed rgba(0,0,0,0.04);margin-top:8px"></div>
+          <div class="total-line" style="font-size:18px"><div>Total</div><div id="grand">$0.00</div></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3 style="margin-top:0">Datos de envío y pago</h3>
+        <form id="checkoutForm" onsubmit="return false;">
+          <label>Nombre completo</label>
+          <input type="text" id="name" required placeholder="     ">
+
+          <label>Número de teléfono</label>
+          <input type="tel" id="phone" required placeholder="   ">
+
+          <label>Dirección de entrega</label>
+          <textarea id="address" rows="3" required placeholder="Calle, número, colonia"></textarea>
+
+          <label>Referencia del domicilio (opcional)</label>
+          <input type="text" id="ref" placeholder="     ">
+
+          <label>Método de pago</label>
+          <select id="payment" required>
+            <option value="">Selecciona</option>
+            <option value="Efectivo">Efectivo</option>
+            <option value="OXXO">OXXO</option>
+            <option value="Tarjeta">Tarjeta de crédito / débito</option>
+            <option value="Transferencia">Transferencia</option>
+          </select>
+
+          <div style="margin-top:8px" class="muted">Al hacer clic en "Pagar ahora" se genera tu ticket.</div>
+
+          <div style="margin-top:12px;display:flex;gap:8px">
+            <button class="paybtn" id="payBtn">Pagar ahora</button>
+            <button class="smallbtn" id="clearCart">Vaciar carrito</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 🧸 Productos Peluches
+    const products = [
+      { id: "p1", name: "Peluche Alacrán", price: 299.00, img: "pelu1.jpg" },
+      { id: "p2", name: "Peluche Pingüino", price: 120.00, img: "pelu2.jpg" },
+      { id: "p3", name: "Peluche Stitch", price: 180.00, img: "pelu3.jpg" },
+      { id: "p4", name: "Peluche Charmander", price: 250.00, img: "pelu4.jpg" },
+      { id: "p5", name: "Peluche Capibara", price: 220.00, img: "pelu12.jpg" },
+      { id: "p6", name: "Peluche Gatito", price: 190.00, img: "pelu9.jpg" },
+
+      // 🎄 Productos Navideños
+      { id:"p7", name:"Esferas Navideñas", price:190, img:"navi1.jpg", desc:"Docena, ideal para decorar en Navidad."},
+      { id:"p8", name:"Esferas Navideñas Clásicas", price:220, img:"navi2.jpg", desc:"Docena de esferas clásicas coloridas."},
+      { id:"p9", name:"Esferas de Colores", price:160, img:"navi3.jpg", desc:"Docena de esferas en colores surtidos."},
+
+      // 🍔 Productos de Comida
+      { id:"p10", name:"Hamburguesa Clásica", price:75, img:"comi1.jpg", desc:"Hamburguesa artesanal con carne 100% res, queso y vegetales frescos."},
+      { id:"p11", name:"Hamburguesa Doble", price:95, img:"comi3.jpg", desc:"Dos carnes jugosas, doble queso, pan artesanal y aderezo especial."},
+      { id:"p12", name:"Alitas con dos refrescos", price:175, img:"comi2.jpg", desc:"Porción de alitas bañadas en salsa BBQ con el punto perfecto de picante."}
+    ];
+
+    const currency = v => new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(v);
+    const getCart = ()=> JSON.parse(localStorage.getItem('cart')||'[]');
+    const saveCart = c => { localStorage.setItem('cart', JSON.stringify(c)); render(); };
+
+    function render(){
+      const itemsEl = document.getElementById('itemsList');
+      const cart = getCart();
+      if(!cart.length){ itemsEl.innerHTML = '<div class="empty">Tu carrito está vacío. Regresa a la tienda para agregar productos.</div>'; updateTotals(); return; }
+      itemsEl.innerHTML = '';
+      cart.forEach(it=>{
+        const p = products.find(x=>x.id===it.id) || {name:'Producto',price:0,img:'placeholder.png'};
+        const div = document.createElement('div'); div.className='item';
+        div.innerHTML = `
+          <img src="${p.img}" alt="${p.name}" onerror="this.src='placeholder.png'">
+          <div class="info">
+            <div class="title">${p.name}</div>
+            <div class="desc">${currency(p.price)} c/u</div>
+            <div style="margin-top:8px;font-size:13px;color:#495057">${p.desc || ''}</div>
+            <div style="margin-top:4px;font-size:13px;color:#495057">ID: ${p.id}</div>
+          </div>
+          <div style="text-align:right">
+            <div class="controls">
+              <button class="smallbtn dec" data-id="${it.id}">−</button>
+              <div style="padding:6px 10px;border-radius:8px;background:rgba(0,0,0,0.03)">${it.qty}</div>
+              <button class="smallbtn inc" data-id="${it.id}">+</button>
+            </div>
+            <div style="margin-top:8px;font-weight:700">${currency(p.price * it.qty)}</div>
+            <div style="margin-top:6px"><button class="smallbtn remove" data-id="${it.id}">Eliminar</button></div>
+          </div>
+        `;
+        itemsEl.appendChild(div);
+      });
+
+      // eventos
+      document.querySelectorAll('.inc').forEach(b=>b.onclick = e=>{
+        const id=e.currentTarget.dataset.id; const c=getCart(); const f=c.find(x=>x.id===id); if(f){ f.qty+=1; saveCart(c); }
+      });
+      document.querySelectorAll('.dec').forEach(b=>b.onclick = e=>{
+        const id=e.currentTarget.dataset.id; const c=getCart(); const f=c.find(x=>x.id===id);
+        if(f && f.qty>1){ f.qty-=1; saveCart(c); }
+        else if(f && f.qty===1){ if(confirm('¿Eliminar este producto?')){ saveCart(c.filter(x=>x.id!==id)); } }
+      });
+      document.querySelectorAll('.remove').forEach(b=>b.onclick = e=>{
+        const id=e.currentTarget.dataset.id; if(confirm('Eliminar este producto del carrito?')){ saveCart(getCart().filter(x=>x.id!==id)); }
+      });
+
+      updateTotals();
+    }
+
+    function updateTotals(){
+      const cart = getCart();
+      const subtotal = cart.reduce((s,i)=> { const p = products.find(x=>x.id===i.id); return s + (p ? p.price * i.qty : 0); }, 0);
+      const shipping = subtotal > 0 ? 49.00 : 0.00; // tarifa ejemplo
+      document.getElementById('subtotal').textContent = currency(subtotal);
+      document.getElementById('shipping').textContent = currency(shipping);
+      document.getElementById('grand').textContent = currency(subtotal + shipping);
+    }
+
+    document.getElementById('volver').addEventListener('click', ()=>{ location.href='ventas.html' });
+    document.getElementById('clearCart').addEventListener('click', e=>{
+      e.preventDefault();
+      if(confirm('Vaciar carrito?')){ localStorage.removeItem('cart'); render(); }
+    });
+
+    document.getElementById('payBtn').addEventListener('click', e=>{
+      e.preventDefault();
+      const cart = getCart();
+      if(!cart.length){ alert('Tu carrito está vacío.'); return; }
+
+      const name = document.getElementById('name').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const address = document.getElementById('address').value.trim();
+      const ref = document.getElementById('ref').value.trim();
+      const payment = document.getElementById('payment').value;
+
+      if(!name || !phone || !address || !payment){ alert('Completa todos los campos obligatorios.'); return; }
+
+      const subtotal = parseFloat(document.getElementById('subtotal').textContent.replace(/[^0-9\.-]+/g,"")) || 0;
+      const shipping = parseFloat(document.getElementById('shipping').textContent.replace(/[^0-9\.-]+/g,"")) || 0;
+      const total = subtotal + shipping;
+
+      const order = {
+        id: 'ORD-' + Date.now().toString(36).toUpperCase(),
+        createdAt: new Date().toISOString(),
+        buyer: { name, phone, address, ref, payment },
+        items: cart.map(i=>{
+          const p = products.find(x=>x.id===i.id) || {name:'Producto',price:0};
+          return { id:i.id, name:p.name, price:p.price, qty:i.qty, subtotal: p.price * i.qty };
+        }),
+        subtotal, shipping, total
+      };
+
+      // guardar pedido para mostrar en ticket
+      sessionStorage.setItem('lastOrder', JSON.stringify(order));
+      // limpiar carrito
+      localStorage.removeItem('cart');
+
+      // redirigir
+      alert('Compra exitosa — Serás redirigido al ticket.');
+      location.href = 'tiket.html';
+    });
+
+    // init
+    render();
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,49 @@
+/* Contenedor del menú */
+.menu-container {
+  background-color: #5A0E27; /* Vino oscuro */
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* Enlaces del menú */
+.nav-link-item {
+  color: #FFD700; /* Amarillo dorado */
+  font-weight: 500;
+  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  transition: background-color 0.3s ease, color 0.3s ease;
+  text-decoration: none;
+}
+
+/* Íconos dentro del enlace */
+.nav-link-item i {
+  margin-right: 0.4rem;
+  color: #FFD700; /* Amarillo */
+}
+
+/* Hover: fondo vino más claro y texto blanco */
+.nav-link-item:hover {
+  background-color: #7B1F3B; /* Vino claro */
+  color: #FFFFFF;
+}
+
+/* Botón menú móvil */
+#mobile-menu-button {
+  background-color: #7B1F3B;
+  color: #FFD700;
+  padding: 0.5rem;
+  border-radius: 6px;
+  transition: background-color 0.3s ease;
+}
+
+#mobile-menu-button:hover {
+  background-color: #5A0E27;
+  color: #FFFFFF;
+}

@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apartado de Reseñas</title>
+    <!-- Incluye Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configuración de Tailwind para usar la fuente Inter y colores personalizados -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        // Nuevo esquema de color vino (burgundy)
+                        'primary-wine': '#6a0319', // Color Vino oscuro principal
+                        'wine-hover': '#800020', // Color Vino un poco más claro para hover
+                        'accent-gold': '#ffd700', // Dorado de acento
+                        'soft-gray': '#f9fafb',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Estilos personalizados para el nuevo Navbar */
+        .navbar-fixed {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background-color: #6a0319; /* Color Vino Institucional */
+            color: white;
+            z-index: 50;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+            height: 4.5rem; /* Altura fija para el menú */
+        }
+        .navbar-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+            height: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #ffd700; /* Dorado de acento */
+            text-decoration: none;
+            padding: 0.5rem 0;
+        }
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+        }
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 0;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+        .nav-links a:hover {
+            color: #ffd700; /* Dorado en hover */
+        }
+        .menu-toggle {
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: none; /* Oculto en escritorio */
+            color: white;
+        }
+
+        /* Estilos para las estrellas de reseña */
+        .star-rating .star {
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        /* Responsive para el menú móvil */
+        @media (max-width: 768px) {
+            .menu-toggle {
+                display: block; /* Muestra el botón de hamburguesa en móvil */
+            }
+            .nav-links {
+                display: none; /* Oculta los enlaces por defecto */
+                flex-direction: column;
+                position: absolute;
+                top: 4.5rem; /* Debajo del encabezado */
+                left: 0;
+                width: 100%;
+                background-color: #900C3F; /* Color Vino ligeramente más claro para el fondo del menú */
+                padding: 1rem 0;
+                box-shadow: 0 8px 10px rgba(0, 0, 0, 0.1);
+                text-align: center;
+                gap: 0;
+            }
+            .nav-links.active {
+                display: flex; /* Muestra los enlaces cuando está activo */
+            }
+            .nav-links a {
+                padding: 0.75rem 0;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            }
+            .nav-links a:last-child {
+                border-bottom: none;
+            }
+        }
+    </style>
+</head>
+<body class="bg-soft-gray font-sans min-h-screen pt-[72px] flex flex-col"> <!-- flex-col para empujar el footer abajo -->
+
+    <!-- BARRA DE NAVEGACIÓN FIJA Y ESTILIZADA: Municipio de Xonacatlán (Color Vino) -->
+    <header class="navbar-fixed">
+        <div class="navbar-container">
+            <!-- Título de la marca -->
+            <a class="navbar-brand" href="#">Municipio de Xonacatlán</a>
+
+            <!-- Icono de Hamburguesa para Móviles -->
+            <div class="menu-toggle" id="menuToggle">&#9776;</div>
+
+          <!-- Incluye Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Incluye Font Awesome (Iconos) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    
+    <!-- Configuración de Tailwind para usar la fuente Inter y colores personalizados -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        // Nuevo esquema de color vino (burgundy)
+                        'primary-wine': '#6a0319', // Color Vino oscuro principal
+                        'wine-hover': '#800020', // Color Vino un poco más claro para hover
+                        'accent-gold': '#ffd700', // Dorado de acento
+                        'soft-gray': '#f9fafb',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Estilos personalizados para el nuevo Navbar */
+        .navbar-fixed {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background-color: #6a0319; /* Color Vino Institucional */
+            color: white;
+            z-index: 50;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+            height: 4.5rem; /* Altura fija para el menú */
+        }
+        .navbar-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+            height: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #ffd700; /* Dorado de acento */
+            text-decoration: none;
+            padding: 0.5rem 0;
+        }
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+        }
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 0;
+            font-weight: 500;
+            transition: color 0.2s;
+            /* Asegura que los íconos y el texto estén centrados */
+            display: flex; 
+            align-items: center;
+        }
+        .nav-links a:hover {
+            color: #ffd700; /* Dorado en hover */
+        }
+        .menu-toggle {
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: white;
+        }
+
+        /* Estilos para las estrellas de reseña */
+        .star-rating .star {
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        /* Responsive para el menú móvil */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none; /* Oculta los enlaces por defecto */
+                flex-direction: column;
+                position: absolute;
+                top: 4.5rem; /* Debajo del encabezado */
+                left: 0;
+                width: 100%;
+                background-color: #900C3F; /* Color Vino ligeramente más claro para el fondo del menú */
+                padding: 1rem 0;
+                box-shadow: 0 8px 10px rgba(0, 0, 0, 0.1);
+                text-align: center;
+                gap: 0;
+            }
+            .nav-links.active {
+                display: flex; /* Muestra los enlaces cuando está activo */
+            }
+            .nav-links a {
+                padding: 0.75rem 0;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+                justify-content: center; /* Centra el contenido en móvil */
+            }
+            .nav-links a:last-child {
+                border-bottom: none;
+            }
+        }
+    </style>
+</head>
+<body class="bg-soft-gray font-sans min-h-screen pt-[72px] flex flex-col"> 
+
+    <!-- BARRA DE NAVEGACIÓN FIJA Y ESTILIZADA: Municipio de Xonacatlán (Color Vino) -->
+    <header class="navbar-fixed">
+        <div class="navbar-container">
+            <!-- Título de la marca -->
+            <a class="navbar-brand" href="#">Xonacatlán</a>
+            
+            <!-- User ID para facilitar la interacción en apps colaborativas -->
+            <span id="user-id-display" class="text-xs text-accent-gold ml-4 hidden sm:block">ID: Cargando...</span>
+
+            <!-- Icono de Hamburguesa para Móviles -->
+            <div class="menu-toggle md:hidden" id="menuToggle">&#9776;</div>
+
+            <!-- MENÚ DE ENLACES (Escritorio y Móvil) -->
+            <div class="nav-links hidden md:flex" id="navLinks">
+                <!-- Inicio -->
+                <a href="in.html" class="hover:text-accent-gold transition duration-150">
+                    <i class="fas fa-home mr-1"></i> Inicio
+                </a>
+                <!-- Historias -->
+                <a href="historia.html" class="hover:text-accent-gold transition duration-150">
+                    <i class="fas fa-book-open mr-1"></i> Historias
+                </a>
+                <!-- Sitios -->
+                <a href="NuestrosSitios.html" class="hover:text-accent-gold transition duration-150">
+                    <i class="fas fa-map-marked-alt mr-1"></i> Sitios
+                </a>
+                <!-- Cultura -->
+                <a href="arte.html" class="hover:text-accent-gold transition duration-150">
+                    <i class="fas fa-palette mr-1"></i> Cultura
+                </a>
+                <!-- Reseña (ACTIVO) -->
+                <a href="reseña.html" class="text-accent-gold font-semibold transition duration-150">
+                    <i class="fas fa-comment-dots mr-1"></i> Reseña
+                </a>
+                <!-- Carrito -->
+                <a href="ventas1.html" class="hover:text-accent-gold transition duration-150">
+                    <i class="fas fa-shopping-cart mr-1"></i> Carrito
+                </a>
+                <!-- Acerca de -->
+                <a href="acerca.html" class="hover:text-accent-gold transition duration-150">
+                    <i class="fas fa-info-circle mr-1"></i> Acerca de
+                </a>
+            </div>
+        </div>
+    </header>
+                </div>
+                <div class="md:hidden">
+                    <button id="mobile-menu-button" class="text-custom-yellow hover:text-white p-2"><i class="fas fa-bars text-xl"></i></button>
+                </div>
+            </div>
+       
+    </header>
+
+    <main class="max-w-4xl mx-auto mt-4 p-4 sm:p-0 flex-grow"> <!-- flex-grow para ocupar el espacio restante -->
+        <!-- Título Principal del Apartado -->
+        <header class="text-center mb-10">
+            <p class="text-lg text-gray-500">Lo que nuestros visitantes opinan sobre el municipio.</p>
+        </header>
+
+        <!-- Sección de Resumen de Calificación -->
+        <div class="bg-white shadow-xl rounded-2xl p-6 sm:p-8 mb-10 border-t-4 border-primary-wine">
+            <div class="flex flex-col sm:flex-row items-center justify-between">
+                <div class="text-center sm:text-left mb-4 sm:mb-0">
+                    <p class="text-2xl font-semibold text-gray-700">Calificación Promedio</p>
+                    <div class="text-6xl font-bold text-gray-900 mt-1">4.8 / 5.0</div>
+                    <div class="flex justify-center sm:justify-start mt-2 space-x-0.5 text-accent-gold">
+                        <!-- Estrellas del promedio (ejemplo) -->
+                        <svg class="w-8 h-8 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                        <svg class="w-8 h-8 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                        <svg class="w-8 h-8 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                        <svg class="w-8 h-8 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                        <svg class="w-8 h-8 fill-current text-gray-300" viewBox="0 0 24 24"><path d="M12 15.4L16.24 18l-1.1-4.71 3.6-3.1-4.78-.4L12 4.16 10.04 7.79l-4.78.4 3.6 3.1-1.1 4.71L12 15.4zM12 2L9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2z"/></svg>
+                    </div>
+                    <p class="text-sm text-gray-500 mt-1">Basado en 158 reseñas de visitantes</p>
+                </div>
+
+                <!-- Botón para dejar reseña - Usa la función JS para desplazamiento suave -->
+                <button onclick="smoothScrollTo('review-form-section')"
+                    class="bg-primary-wine hover:bg-wine-hover text-white font-bold py-3 px-6 rounded-full shadow-lg transition duration-300 transform hover:scale-105 mt-4 sm:mt-0">
+                    Compartir Mi Experiencia
+                </button>
+            </div>
+        </div>
+
+        <!-- Sección de Listado de Reseñas -->
+        <h2 id="review-list-section" class="text-3xl font-bold text-gray-800 mb-6 border-b pb-2">Últimas Reseñas</h2>
+        <div id="review-list" class="space-y-6">
+
+            <!-- Reseña de Ejemplo 1 (5 Estrellas - Énfasis en Sitios y Amabilidad) -->
+            <div class="bg-white p-6 rounded-xl shadow-md transition duration-300 hover:shadow-lg">
+                <div class="flex items-center justify-between mb-3">
+                    <p class="font-semibold text-lg text-gray-900">Laura M.</p>
+                    <div class="flex space-x-0.5 text-accent-gold">
+                        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                    </div>
+                </div>
+                <p class="text-gray-700 leading-relaxed mb-3">
+                    ¡El centro histórico es bellísimo! Me encantó la tranquilidad de sus calles y la arquitectura de la iglesia. La gente local es increíblemente amable y acogedora.
+                </p>
+                <p class="text-xs text-gray-400">Publicado el 20 de Noviembre, 2025</p>
+            </div>
+
+            <!-- Reseña de Ejemplo 2 (4 Estrellas - Énfasis en Gastronomía y Artesanía con sugerencia) -->
+            <div class="bg-white p-6 rounded-xl shadow-md transition duration-300 hover:shadow-lg">
+                <div class="flex items-center justify-between mb-3">
+                    <p class="font-semibold text-lg text-gray-900">Ricardo S.</p>
+                    <div class="flex space-x-0.5 text-accent-gold">
+                        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                        <svg class="w-5 h-5 fill-current text-gray-300" viewBox="0 0 24 24"><path d="M12 15.4L16.24 18l-1.1-4.71 3.6-3.1-4.78-.4L12 4.16 10.04 7.79l-4.78.4 3.6 3.1-1.1 4.71L12 15.4zM12 2L9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2z"/></svg>
+                    </div>
+                </div>
+                <p class="text-gray-700 leading-relaxed mb-3">
+                    Probé el famoso pulque y no me decepcionó, una bebida tradicional deliciosa. La artesanía local es impresionante. Le doy 4 estrellas porque la señalización turística podría mejorar un poco.
+                </p>
+                <p class="text-xs text-gray-400">Publicado el 12 de Noviembre, 2025</p>
+            </div>
+            
+            <!-- Reseña de Ejemplo 3 (5 Estrellas - Énfasis en Historia y Cultura) -->
+            <div class="bg-white p-6 rounded-xl shadow-md transition duration-300 hover:shadow-lg">
+                <div class="flex items-center justify-between mb-3">
+                    <p class="font-semibold text-lg text-gray-900">Elena F.</p>
+                    <div class="flex space-x-0.5 text-accent-gold">
+                        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                    </div>
+                </div>
+                <p class="text-gray-700 leading-relaxed mb-3">
+                    Una experiencia cultural muy enriquecedora. Visitar la Parroquia de San Mateo y escuchar las historias de su fundación fue fascinante. ¡Definitivamente un lugar con mucha historia!
+                </p>
+                <p class="text-xs text-gray-400">Publicado el 28 de Octubre, 2025</p>
+            </div>
+
+        </div> <!-- Fin de review-list -->
+
+        <!-- Separador y Formulario de Nueva Reseña -->
+        <div id="review-form-section" class="mt-12 pt-8 border-t-2 border-gray-200">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6">Comparte Tu Experiencia en el Municipio</h2>
+            
+            <form id="review-form" class="bg-white p-6 sm:p-8 rounded-2xl shadow-xl space-y-4">
+                
+                <!-- Campo de Nombre -->
+                <div>
+                    <label for="reviewer-name" class="block text-sm font-medium text-gray-700 mb-1">Tu Nombre</label>
+                    <input type="text" id="reviewer-name" name="reviewer-name" required
+                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-primary-wine focus:border-primary-wine transition duration-150"
+                           placeholder="Ej. Juan Pérez">
+                </div>
+
+                <!-- Campo de Calificación con Estrellas Interactivas -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Tu Calificación</label>
+                    <div id="star-rating" class="star-rating flex text-gray-300 text-3xl space-x-1" data-rating="0">
+                        <!-- Generación de 5 estrellas SVG -->
+                        <svg class="star w-7 h-7 fill-current" data-value="1" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                        <svg class="star w-7 h-7 fill-current" data-value="2" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                        <svg class="star w-7 h-7 fill-current" data-value="3" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                        <svg class="star w-7 h-7 fill-current" data-value="4" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                        <svg class="star w-7 h-7 fill-current" data-value="5" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                    </div>
+                </div>
+                
+                <!-- Campo de Comentario -->
+                <div>
+                    <label for="review-comment" class="block text-sm font-medium text-gray-700 mb-1">Tu Comentario</label>
+                    <textarea id="review-comment" name="review-comment" rows="4" required
+                              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-primary-wine focus:border-primary-wine transition duration-150"
+                              placeholder="Cuéntanos cómo te fue: ¿Qué sitio visitaste? ¿Qué artesanía o platillo probaste?"></textarea>
+                </div>
+                
+                <!-- Mensaje de Estado -->
+                <div id="status-message" class="hidden p-3 rounded-lg text-sm font-medium"></div>
+
+                <!-- Botón de Envío -->
+                <button type="submit"
+                        class="w-full bg-primary-wine hover:bg-wine-hover text-white font-bold py-3 rounded-lg shadow-lg transition duration-300 transform hover:scale-[1.01] focus:outline-none focus:ring-4 focus:ring-primary-wine focus:ring-opacity-50">
+                    Enviar Reseña
+                </button>
+            </form>
+        </div>
+
+    </main>
+    
+    <!-- FOOTER: Pie de Página Institucional (Color Vino) -->
+    <footer class="bg-primary-wine text-white mt-12 py-8">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                
+                <!-- Columna 1: Contacto y Logo -->
+                <div>
+                    <h3 class="text-xl font-bold text-accent-gold mb-4">Xonacatlán</h3>
+                    <p class="text-sm mb-2">Presidencia Municipal</p>
+                    <p class="text-sm mb-2">Av. Juárez #10, Col. Centro</p>
+                    <p class="text-sm mb-2">C.P. 52000, Xonacatlán, México</p>
+                    <p class="text-sm font-semibold mt-3">Teléfono: (55) 5555-5555</p>
+                </div>
+
+                <!-- Columna 2: Enlaces Rápidos -->
+                <div>
+                    <h4 class="text-lg font-semibold border-b border-accent-gold pb-2 mb-4">Explora</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="in.html" class="hover:text-accent-gold transition duration-150">Inicio</a></li>
+                        <li><a href="NuestrosSitios.html" class="hover:text-accent-gold transition duration-150">Sitios Turísticos</a></li>
+                        <li><a href="arte.html" class="hover:text-accent-gold transition duration-150">Cultura y Arte</a></li>
+                        <li><a href="reseña.html" class="hover:text-accent-gold transition duration-150">Deja una Reseña</a></li>
+                    </ul>
+                </div>
+
+                <!-- Columna 3: Información Legal -->
+                <div>
+                    <h4 class="text-lg font-semibold border-b border-accent-gold pb-2 mb-4">Transparencia</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#" class="hover:text-accent-gold transition duration-150">Aviso de Privacidad</a></li>
+                        <li><a href="#" class="hover:text-accent-gold transition duration-150">Términos y Condiciones</a></li>
+                        <li><a href="#" class="hover:text-accent-gold transition duration-150">Portal de Gobierno</a></li>
+                    </ul>
+                </div>
+
+                <!-- Columna 4: Redes Sociales -->
+                <div>
+                    <h4 class="text-lg font-semibold border-b border-accent-gold pb-2 mb-4">Síguenos</h4>
+                    <div class="flex space-x-4">
+                        <!-- Placeholder para iconos de Redes Sociales -->
+                        <a href="#" class="text-white hover:text-accent-gold transition duration-150 text-2xl" title="Facebook">F</a>
+                        <a href="#" class="text-white hover:text-accent-gold transition duration-150 text-2xl" title="Twitter">X</a>
+                        <a href="#" class="text-white hover:text-accent-gold transition duration-150 text-2xl" title="Instagram">I</a>
+                    </div>
+                    <div class="mt-6">
+                        <p class="text-sm">Horario de Oficina:</p>
+                        <p class="text-sm font-medium">Lun - Vie: 9:00 - 17:00</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Copyright y Línea Final -->
+            <div class="border-t border-white border-opacity-20 mt-8 pt-4 text-center">
+                <p class="text-xs text-gray-200">&copy; 2025 Municipio de Xonacatlán. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const reviewForm = document.getElementById('review-form');
+        const starRatingContainer = document.getElementById('star-rating');
+        const stars = starRatingContainer.querySelectorAll('.star');
+        const statusMessage = document.getElementById('status-message');
+        const reviewList = document.getElementById('review-list');
+        
+        const menuToggle = document.getElementById('menuToggle');
+        const navLinks = document.getElementById('navLinks');
+        
+        let selectedRating = 0;
+
+        // --- Lógica del Menú Móvil (Hamburguesa) ---
+        menuToggle.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+        });
+
+        // --- Lógica de Desplazamiento Suave con Compensación de Encabezado Fijo ---
+        function smoothScrollTo(targetId) {
+            const targetElement = document.getElementById(targetId);
+            if (targetElement) {
+                const navElement = document.querySelector('.navbar-fixed');
+                const headerHeight = navElement ? navElement.offsetHeight : 0; 
+                
+                // Calcular la posición con compensación del menú fijo y un pequeño margen
+                const targetPosition = targetElement.getBoundingClientRect().top + window.scrollY - headerHeight - 16;
+                
+                window.scrollTo({
+                    top: targetPosition,
+                    behavior: 'smooth'
+                });
+                
+                // Ocultar el menú móvil después de hacer clic en un enlace (si está activo)
+                if (navLinks.classList.contains('active')) {
+                    navLinks.classList.remove('active');
+                }
+            }
+        }
+        
+        // Asignar el desplazamiento suave a todos los enlaces de anclaje (que empiezan con #)
+        document.querySelectorAll('.nav-links a[href^="#"], button[onclick^="smoothScrollTo"]').forEach(element => {
+            // Manejar clics en los enlaces de navegación internos
+            if (element.tagName === 'A') {
+                element.addEventListener('click', function (e) {
+                    // Solo prevenir el comportamiento por defecto si el hash es local
+                    if (this.getAttribute('href').startsWith('#')) {
+                        e.preventDefault();
+                        const targetId = this.getAttribute('href').substring(1);
+                        smoothScrollTo(targetId);
+                    }
+                });
+            }
+        });
+
+
+        // --- Lógica de Interacción de Estrellas ---
+        
+        function updateStars(rating) {
+            stars.forEach(star => {
+                const value = parseInt(star.getAttribute('data-value'));
+                if (value <= rating) {
+                    star.classList.remove('text-gray-300');
+                    star.classList.add('text-accent-gold');
+                } else {
+                    star.classList.remove('text-accent-gold');
+                    star.classList.add('text-gray-300');
+                }
+            });
+        }
+
+        // 1. Manejar el click (selección de calificación)
+        stars.forEach(star => {
+            star.addEventListener('click', () => {
+                const value = parseInt(star.getAttribute('data-value'));
+                selectedRating = value;
+                starRatingContainer.setAttribute('data-rating', selectedRating);
+                updateStars(selectedRating);
+            });
+        });
+
+        // 2. Manejar el hover (visualización previa)
+        starRatingContainer.addEventListener('mouseover', (e) => {
+            if (e.target.classList.contains('star') && !starRatingContainer.classList.contains('disabled')) {
+                const hoverRating = parseInt(e.target.getAttribute('data-value'));
+                updateStars(hoverRating);
+            }
+        });
+
+        // 3. Manejar el mouseout (volver a la selección)
+        starRatingContainer.addEventListener('mouseout', () => {
+            updateStars(selectedRating);
+        });
+
+
+        // --- Lógica de Envío de Formulario ---
+
+        reviewForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            if (selectedRating === 0) {
+                showStatus('Por favor, selecciona una calificación con las estrellas.', 'bg-red-100 text-red-700');
+                return;
+            }
+
+            const name = document.getElementById('reviewer-name').value.trim();
+            const comment = document.getElementById('review-comment').value.trim();
+            const rating = selectedRating;
+
+            // Simulación de envío de datos
+            console.log("Enviando Reseña:", { name, rating, comment });
+            
+            // Mostrar mensaje de éxito
+            showStatus('¡Gracias por tu reseña! Se ha enviado con éxito (simulación).', 'bg-green-100 text-green-700');
+
+            // Añadir la nueva reseña al listado (en el DOM)
+            addNewReview(name, rating, comment);
+
+            // Limpiar el formulario
+            reviewForm.reset();
+            selectedRating = 0;
+            updateStars(0);
+        });
+        
+        // Función auxiliar para mostrar el mensaje de estado
+        function showStatus(message, classes) {
+            statusMessage.textContent = message;
+            statusMessage.className = `p-3 rounded-lg text-sm font-medium ${classes}`;
+            statusMessage.classList.remove('hidden');
+            setTimeout(() => {
+                statusMessage.classList.add('hidden');
+            }, 5000);
+        }
+        
+        // Función auxiliar para generar el HTML de las estrellas de una reseña
+        function generateStarHTML(rating) {
+            let html = '';
+            for (let i = 1; i <= 5; i++) {
+                const colorClass = i <= rating ? 'text-accent-gold' : 'text-gray-300';
+                // SVG de estrella llena/vacía
+                html += `<svg class="w-5 h-5 fill-current ${colorClass}" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>`;
+            }
+            return html;
+        }
+
+        // Función auxiliar para añadir la reseña recién enviada al DOM
+        function addNewReview(name, rating, comment) {
+            const date = new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+            
+            const newReviewHTML = `
+                <div class="bg-white p-6 rounded-xl shadow-md transition duration-300 border-l-4 border-primary-wine">
+                    <div class="flex items-center justify-between mb-3">
+                        <p class="font-semibold text-lg text-gray-900">${name} (¡Nueva!)</p>
+                        <div class="flex space-x-0.5">${generateStarHTML(rating)}</div>
+                    </div>
+                    <p class="text-gray-700 leading-relaxed mb-3">${comment}</p>
+                    <p class="text-xs text-gray-400">Publicado el ${date}</p>
+                </div>
+            `;
+            
+            // Añadir la nueva reseña al principio de la lista
+            reviewList.insertAdjacentHTML('afterbegin', newReviewHTML);
+        }
+
+    </script>
+</body>
+</html>

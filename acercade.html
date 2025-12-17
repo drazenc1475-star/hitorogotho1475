@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Creadores de Contenido - Xonacatlán</title>
+    <!-- Carga de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        // Paleta Vino/Rubí y Dorado
+                        'primary-blue': '#720026', // Color Vino/Rubí para acentos y enlaces
+                        'secondary-dark': '#4A0019', // Color Vino Oscuro para encabezados y base
+                        'accent-light': '#ecf0f1', // Fondo claro/detalles
+                        'bg-white': '#ffffff', // Fondo principal
+
+                        /* Colores del Footer */
+                        'footer-dark': '#4A0019', // Vino Oscuro (Base)
+                        'footer-accent': '#FFD700', // Dorado para títulos y acentos
+
+                        /* Colores para la cuadrícula de creadores */
+                        'creator-bg': '#1f2937', // Un gris oscuro/negro para las tarjetas
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        .nav-menu {
+            background-color: #6a0319;
+            /* Vino institucional */
+            padding: 0.5rem 1rem;
+            border-radius: 0.25rem;
+        }
+
+        .nav-link-item {
+            color: white;
+            transition: color 0.2s ease;
+        }
+
+        .nav-link-item:hover {
+            color: #ffd700;
+            /* Dorado en hover */
+        }
+
+        /* Estilos generales */
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f6f9;
+        }
+
+        /* Estilo para los íconos sociales en el footer */
+        .social-icon-footer {
+            color: #ffffff;
+            transition: color 0.2s, transform 0.2s;
+        }
+
+        .social-icon-footer:hover {
+            color: #FFD700;
+            transform: scale(1.1);
+        }
+
+        /* Estilo para los enlaces del Footer */
+        .footer-link {
+            transition: color 0.2s;
+            color: #ffffff;
+            font-size: 0.875rem;
+        }
+
+        .footer-link:hover {
+            text-decoration: underline;
+            color: #FFD700;
+        }
+
+        /* Clases para el menú responsive */
+        .nav-menu {
+            display: none;
+        }
+
+        .nav-menu.open {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            background-color: #4A0019;
+        }
+
+        .nav-link-item {
+            padding: 0.75rem 1rem;
+            display: block;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Aseguramos que el contenido principal ocupe todo el espacio entre nav y footer */
+        .main-content-wrapper {
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        /* --- Custom Rain Background Styles for .rain-container (Header) --- */
+
+        .rain-container {
+            position: relative;
+            width: 100%;
+            height: 50vh;
+            /* Se reduce la altura para dejar espacio a la cuadrícula */
+            min-height: 400px;
+            --c: #09f;
+            /* Rain droplet color (blue) */
+            background-color: #000;
+            overflow: hidden;
+
+            /* The complex background-image creates the individual falling droplets */
+            background-image:
+                radial-gradient(4px 100px at 0px 235px, var(--c), #0000),
+                radial-gradient(4px 100px at 300px 235px, var(--c), #0000),
+                radial-gradient(1.5px 1.5px at 150px 117.5px, var(--c) 100%, #0000 150%),
+                radial-gradient(4px 100px at 0px 252px, var(--c), #0000),
+                radial-gradient(4px 100px at 300px 252px, var(--c), #0000),
+                radial-gradient(1.5px 1.5px at 150px 126px, var(--c) 100%, #0000 150%),
+                radial-gradient(4px 100px at 0px 150px, var(--c), #0000),
+                radial-gradient(4px 100px at 300px 150px, var(--c), #0000),
+                radial-gradient(1.5px 1.5px at 150px 75px, var(--c) 100%, #0000 150%),
+                radial-gradient(4px 100px at 0px 253px, var(--c), #0000),
+                radial-gradient(4px 100px at 300px 253px, var(--c), #0000),
+                radial-gradient(1.5px 1.5px at 150px 126.5px, var(--c) 100%, #0000 150%),
+                radial-gradient(4px 100px at 0px 204px, var(--c), #0000),
+                radial-gradient(4px 100px at 300px 204px, var(--c), #0000),
+                radial-gradient(1.5px 1.5px at 150px 102px, var(--c) 100%, #0000 150%),
+                radial-gradient(4px 100px at 0px 134px, var(--c), #0000),
+                radial-gradient(4px 100px at 300px 134px, var(--c), #0000),
+                radial-gradient(1.5px 1.5px at 150px 67px, var(--c) 100%, #0000 150%),
+                radial-gradient(4px 100px at 0px 179px, var(--c), #0000),
+                radial-gradient(4px 100px at 300px 179px, var(--c), #0000),
+                radial-gradient(1.5px 1.5px at 150px 89.5px, var(--c) 100%, #0000 150%),
+                radial-gradient(4px 100px at 0px 299px, var(--c), #0000),
+                radial-gradient(4px 100px at 300px 299px, var(--c), #0000),
+                radial-gradient(1.5px 1.5px at 150px 149.5px, var(--c) 100%, #0000 150%),
+                radial-gradient(4px 100px at 0px 215px, var(--c), #0000),
+                radial-gradient(4px 100px at 300px 215px, var(--c), #0000),
+                radial-gradient(1.5px 1.5px at 150px 107.5px, var(--c) 100%, #0000 150%),
+                radial-gradient(4px 100px at 0px 281px, var(--c), #0000),
+                radial-gradient(4px 100px at 300px 281px, var(--c), #0000),
+                radial-gradient(1.5px 1.5px at 150px 140.5px, var(--c) 100%, #0000 150%),
+                radial-gradient(4px 100px at 0px 158px, var(--c), #0000),
+                radial-gradient(4px 100px at 300px 158px, var(--c), #0000),
+                radial-gradient(1.5px 1.5px at 150px 79px, var(--c) 100%, #0000 150%),
+                radial-gradient(4px 100px at 0px 210px, var(--c), #0000),
+                radial-gradient(4px 100px at 300px 210px, var(--c), #0000),
+                radial-gradient(1.5px 1.5px at 150px 105px, var(--c) 100%, #0000 150%);
+
+            background-size:
+                300px 235px, 300px 235px, 300px 235px,
+                300px 252px, 300px 252px, 300px 252px,
+                300px 150px, 300px 150px, 300px 150px,
+                300px 253px, 300px 253px, 300px 253px,
+                300px 204px, 300px 204px, 300px 204px,
+                300px 134px, 300px 134px, 300px 134px,
+                300px 179px, 300px 179px, 300px 179px,
+                300px 299px, 300px 299px, 300px 299px,
+                300px 215px, 300px 215px, 300px 215px,
+                300px 281px, 300px 281px, 300px 281px,
+                300px 158px, 300px 158px, 300px 158px,
+                300px 210px, 300px 210px, 300px 210px;
+
+            animation: hi 150s linear infinite;
+        }
+
+        /* El seudo-elemento ::before crea el efecto de neón y filtro de color */
+        .rain-container::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+
+            /* Esta es la capa de ruido/rejilla que se usa con backdrop-filter */
+            background-image: radial-gradient(circle at 50% 50%,
+                    #0000 0,
+                    #0000 2px,
+                    hsl(0 0 4%) 2px);
+            background-size: 8px 8px;
+
+            --f: blur(1em) brightness(6);
+
+            animation: hii 10s linear infinite;
+        }
+
+        /* Contenido de texto centrado sobre el fondo animado */
+        .content {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: #fff;
+            padding: 2rem;
+            text-shadow: 0 0 8px rgba(0, 0, 0, 0.9);
+        }
+
+        /* --- Estilos para la Cuadrícula de Creadores (Adaptación de la imagen) --- */
+        .creator-card {
+            background-color: #1f2937;
+            /* Fondo oscuro similar al ejemplo de la imagen */
+            border-radius: 0.75rem;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s ease-in-out;
+        }
+
+        .creator-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(114, 0, 38, 0.5);
+            /* Sombra con color del portal (Vino) */
+        }
+
+        .profile-img {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            border: 4px solid #FFD700;
+            /* Borde dorado */
+            object-fit: cover;
+            margin: 0 auto 1rem;
+            display: block;
+        }
+
+        /* Keyframes para el hue-rotate/glow effect (color cycling) */
+        @keyframes hii {
+            0% {
+                backdrop-filter: var(--f) hue-rotate(0deg);
+            }
+
+            to {
+                backdrop-filter: var(--f) hue-rotate(360deg);
+            }
+        }
+
+        /* Keyframes for the falling rain effect (shifting background positions) */
+        @keyframes hi {
+            0% {
+                background-position:
+                    0px 220px, 3px 220px, 151.5px 337.5px,
+                    25px 24px, 28px 24px, 176.5px 150px,
+                    50px 16px, 53px 16px, 201.5px 91px,
+                    75px 224px, 78px 224px, 226.5px 350.5px,
+                    100px 19px, 103px 19px, 251.5px 121px,
+                    125px 120px, 128px 120px, 276.5px 187px,
+                    150px 31px, 153px 31px, 301.5px 120.5px,
+                    175px 235px, 178px 235px, 326.5px 384.5px,
+                    200px 121px, 203px 121px, 351.5px 228.5px,
+                    225px 224px, 228px 224px, 376.5px 364.5px,
+                    250px 26px, 253px 26px, 401.5px 105px,
+                    275px 75px, 278px 75px, 426.5px 180px;
+            }
+
+            to {
+                background-position:
+                    0px 6800px, 3px 6800px, 151.5px 6917.5px,
+                    25px 13632px, 28px 13632px, 176.5px 13758px,
+                    50px 5416px, 53px 5416px, 201.5px 5491px,
+                    75px 17175px, 78px 17175px, 226.5px 17301.5px,
+                    100px 5119px, 103px 5119px, 251.5px 5221px,
+                    125px 8428px, 128px 8428px, 276.5px 8495px,
+                    150px 9876px, 153px 9876px, 301.5px 9965.5px,
+                    175px 13391px, 178px 13391px, 326.5px 13540.5px,
+                    200px 14741px, 203px 14741px, 351.5px 14848.5px,
+                    225px 18770px, 228px 18770px, 376.5px 18910.5px,
+                    250px 5082px, 253px 5082px, 401.5px 5161px,
+                    275px 6375px, 278px 6375px, 426.5px 6480px;
+            }
+        }
+    </style>
+    <script>
+        // Función para alternar el menú en móviles
+        function toggleMenu() {
+            const menu = document.getElementById('menu-list');
+            menu.classList.toggle('open');
+        }
+        window.toggleMenu = toggleMenu;
+    </script>
+</head>
+
+<body class="flex flex-col min-h-screen">
+
+    <!-- BARRA DE NAVEGACIÓN PRINCIPAL -->
+    <nav class="bg-secondary-dark text-white shadow-lg sticky top-0 z-50 h-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 md:flex md:justify-between md:items-center">
+
+            <!-- Logo (Vacío) y Botón de Menú Móvil -->
+            <div class="flex justify-between items-center">
+                <a class="text-xl font-extrabold text-footer-accent hover:text-white transition duration-200"
+                    href="in.html">
+                    <!-- Espacio de logo vacío -->
+                </a>
+
+                <!-- Botón de Hamburguesa para Móvil -->
+                <button class="md:hidden p-2 rounded-lg text-white hover:bg-primary-blue focus:outline-none"
+                    onclick="toggleMenu()" aria-label="Toggle navigation">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6h16M4 12h16m-7 6h7"></path>
+                    </svg>
+                </button>
+            </div><!-- Menú de Enlaces (Desktop & Móvil) -->
+            <div id="menu-list" class="nav-menu md:flex md:space-x-4 text-sm font-medium transition-all duration-300">
+
+                <a class="nav-link-item flex items-center gap-2 md:p-0 md:border-none md:hover:text-accent-gold transition"
+                    href="in.html">
+                    <!-- Icono Inicio -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-accent-gold" fill="none"
+                        viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M3 9.75L12 3l9 6.75V21a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1V9.75z" />
+                    </svg>
+                    Inicio
+                </a>
+
+                <a class="nav-link-item flex items-center gap-2 md:p-0 md:border-none md:hover:text-accent-gold transition"
+                    href="historia.html">
+                    <!-- Icono Historias -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-accent-gold" fill="none"
+                        viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 20l9-5-9-5-9 5 9 5z" />
+                    </svg>
+                    Nuestras Historias
+                </a>
+
+                <a class="nav-link-item flex items-center gap-2 md:p-0 md:border-none md:hover:text-accent-gold transition"
+                    href="NuestrosSitios.html">
+                    <!-- Icono Sitios -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-accent-gold" fill="none"
+                        viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 11c1.657 0 3-1.343 3-3S13.657 5 12 5s-3 1.343-3 3 1.343 3 3 3zM12 13c-2.667 0-8 1.333-8 4v2h16v-2c0-2.667-5.333-4-8-4z" />
+                    </svg>
+                    Nuestros Sitios
+                </a>
+
+                <a class="nav-link-item flex items-center gap-2 md:p-0 md:border-none md:hover:text-accent-gold transition"
+                    href="arte.html">
+                    <!-- Icono Cultura -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-accent-gold" fill="none"
+                        viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                    Artesanía y Gastronomía
+                </a>
+
+                <a class="nav-link-item flex items-center gap-2 md:p-0 md:border-none md:hover:text-accent-gold transition"
+                    href="creadores.html">
+                    <!-- Icono Creadores -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-accent-gold" fill="none"
+                        viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M17 20h5V4H2v16h5m10 0v-6h-4v6m4 0h-4" />
+                    </svg>
+                    Creadores
+                </a>
+
+                <a class="nav-link-item flex items-center gap-2 md:p-0 md:border-none md:hover:text-accent-gold transition"
+                    href="acercade.html">
+                    <!-- Icono Acerca de -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-accent-gold" fill="none"
+                        viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M13 16h-1v-4h-1m1-4h.01M12 20a8 8 0 100-16 8 8 0 000 16z" />
+                    </svg>
+                    Acerca de
+                </a>
+
+                <a class="nav-link-item flex items-center gap-2 md:p-0 md:border-none md:hover:text-accent-gold transition"
+                    href="reseña.php">
+                    <!-- Icono Reseña -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-accent-gold" fill="none"
+                        viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
+                    </svg>
+                    Agregar Reseña
+                </a>
+
+            </div>
+
+        </div>
+    </nav>
+
+    <!-- CONTENEDOR PRINCIPAL -->
+    <main class="main-content-wrapper">
+
+        <!-- SECCIÓN DE CABECERA CON FONDO ANIMADO -->
+        <div class="rain-container">
+            <div class="content">
+                <div
+                    class="bg-black/70 p-8 rounded-xl shadow-2xl max-w-2xl w-full mx-auto border-4 border-indigo-600/50">
+                    <h1 class="text-6xl font-extrabold mb-4 tracking-tighter text-footer-accent">
+                        Espacio de Creadores
+                    </h1>
+                    <p class="text-2xl font-medium mb-6 text-indigo-300">
+                        Los pilares digitales que construyeron este portal de Xonacatlán.
+                    </p>
+                    <button
+                        class="px-8 py-4 bg-primary-blue hover:bg-secondary-dark text-white font-bold text-xl rounded-lg transition duration-200 shadow-xl shadow-primary-blue/50 transform hover:scale-105">
+                        Conoce el Proyecto
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECCIÓN DE CUADRÍCULA DE CREADORES (Información proporcionada en la imagen) -->
+        <section class="py-16 px-4 sm:px-6 lg:px-8 bg-white">
+            <div class="max-w-7xl mx-auto">
+                <h2 class="text-4xl font-extrabold text-secondary-dark mb-12 text-center">
+                    Conoce a los Creadores 💻
+                </h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+
+                    <!-- Tarjeta de Ubito Aguilar -->
+                    <div class="creator-card p-6 text-white text-center">
+                        <img src="sunset-blindfold-obito-uchiha-4k-68g5nf5xu3rxsnyi.webp"
+                            onerror="this.onerror=null;this.src='https://placehold.co/90x90/720026/FFD700?text=UA';"
+                            alt="Foto de Ubito Aguilar" class="profile-img">
+                        <h3 class="text-xl font-bold text-footer-accent">Ubito Aguilar</h3>
+                        <p class="text-sm font-light text-gray-400 mb-4">Programador</p>
+                        <p class="text-sm text-gray-300 border-t border-gray-600 pt-3">
+                            Creador del archivo "acercade" y organizador del proyecto.
+                        </p>
+                    </div>
+
+                    <!-- Tarjeta de Alejandro -->
+                    <div class="creator-card p-6 text-white text-center">
+                        <img src="ale.jpg"
+                            onerror="this.onerror=null;this.src='https://placehold.co/90x90/4A0019/FFD700?text=A';"
+                            alt="Foto de Alejandro" class="profile-img">
+                        <h3 class="text-xl font-bold text-footer-accent">Alejandro</h3>
+                        <p class="text-sm font-light text-gray-400 mb-4">Programador</p>
+                        <p class="text-sm text-gray-300 border-t border-gray-600 pt-3">
+                            Encargado de la investigación de artesanías y contenidos.
+                        </p>
+                    </div>
+
+                    <!-- Tarjeta de Reyna -->
+                    <div class="creator-card p-6 text-white text-center">
+                        <img src="rey.jpg"
+                            onerror="this.onerror=null;this.src='https://placehold.co/90x90/720026/FFD700?text=R';"
+                            alt="Foto de Reyna" class="profile-img">
+                        <h3 class="text-xl font-bold text-footer-accent">Reyna</h3>
+                        <p class="text-sm font-light text-gray-400 mb-4">Programadora</p>
+                        <p class="text-sm text-gray-300 border-t border-gray-600 pt-3">
+                            Creadora de archivos e información de campo.
+                        </p>
+                    </div>
+
+                    <!-- Tarjeta de Abdiel -->
+                    <div class="creator-card p-6 text-white text-center">
+                        <img src="Imagen de WhatsApp 2025-10-24 a las 15.48.08_be27c0d4.jpg"
+                            onerror="this.onerror=null;this.src='https://placehold.co/90x90/4A0019/FFD700?text=AB';"
+                            alt="Foto de Abdiel" class="profile-img">
+                        <h3 class="text-xl font-bold text-footer-accent">Abdiel</h3>
+                        <p class="text-sm font-light text-gray-400 mb-4">Programador</p>
+                        <p class="text-sm text-gray-300 border-t border-gray-600 pt-3">
+                            Creador del apartado de "Nuestros Sitios".
+                        </p>
+                    </div>
+
+                    <!-- Tarjeta de Hitori Bocchi -->
+                    <div class="creator-card p-6 text-white text-center">
+                        <img src="brayan.jpg"
+                            onerror="this.onerror=null;this.src='https://placehold.co/90x90/720026/FFD700?text=HB';"
+                            alt="Foto de Hitori Bocchi" class="profile-img">
+                        <h3 class="text-xl font-bold text-footer-accent">Hitori Bocchi</h3>
+                        <p class="text-sm font-light text-gray-400 mb-4">Programadora</p>
+                        <p class="text-sm text-gray-300 border-t border-gray-600 pt-3">
+                            Creadora de "Nuestras Historias".
+                        </p>
+                    </div>
+
+                    <!-- Espacio en blanco para completar la cuadrícula si es necesario -->
+                    <div class="hidden lg:block"></div>
+
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- PIE DE PÁGINA INSTITUCIONAL -->
+    <footer class="bg-footer-dark text-gray-100">
+
+        <!-- Secciones de Navegación del Footer -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
+
+                <!-- Columna 1: Contacto Principal (Xonacatlán) -->
+                <div>
+                    <h3 class="text-2xl font-bold mb-4 text-footer-accent">Xonacatlán</h3>
+                    <div class="space-y-1 text-sm">
+                        <p>Presidencia Municipal</p>
+                        <p>Av. Juárez #10, Col. Centro</p>
+                        <p>C.P. 52000</p>
+                    </div>
+                </div>
+
+                <!-- Columna 2: Explora -->
+                <div>
+                    <h3 class="text-xl font-bold mb-4 text-footer-accent pb-1 border-b border-gray-100/30">Explora</h3>
+                    <ul class="space-y-2">
+                        <li><a href="in.html" class="footer-link">Inicio</a></li>
+                        <li><a href="NuestrosSitios.html" class="footer-link">Sitios Turísticos</a></li>
+                        <li><a href="arte.html" class="footer-link">Cultura y Arte</a></li>
+                        <li><a href="reseña.html" class="footer-link">Deja una Reseña</a></li>
+                        <li class="nav-item"><a class="nav-link" href="ventas1.html"><i
+                                    class="fas fa-shopping-cart me-1"></i> Carrito</a></li>
+
+                    </ul>
+                </div>
+
+                <!-- Columna 3: Transparencia -->
+                <div>
+                    <h3 class="text-xl font-bold mb-4 text-footer-accent pb-1 border-b border-gray-100/30">Transparencia
+                    </h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="footer-link">Aviso de Privacidad</a></li>
+                        <li><a href="#" class="footer-link">Términos y Condiciones</a></li>
+                    </ul>
+                </div>
+
+                <!-- Columna 4: Síguenos (Redes Sociales) -->
+                <div>
+                    <h3 class="text-xl font-bold mb-4 text-footer-accent pb-1 border-b border-gray-100/30">Síguenos</h3>
+                    <div class="flex space-x-5 mt-4">
+                        <!-- Íconos sociales (Facebook, Twitter, Instagram) -->
+                        <a href="#" aria-label="Facebook" class="social-icon-footer">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path
+                                    d="M12 2C6.477 2 2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.77-1.63 1.563V12h2.77l-.443 2.89h-2.327v6.987C18.343 21.128 22 16.991 22 12c0-5.523-4.477-10-10-10z" />
+                            </svg>
+                        </a>
+                        <a href="#" aria-label="Twitter" class="social-icon-footer">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path
+                                    d="M8.297 2.054a10.02 10.02 0 0110.4 2.833c.895-.213 1.74-.52 2.532-.905-.316.95-.972 1.83-1.87 2.44a4.9 4.9 0 002.26-.62c-.417.95-1.042 1.77-1.78 2.42.06.82.12 1.63-.03 2.45-.19 1.01-.52 2.03-1.05 2.94-1.25 2.2-3.1 4.14-5.41 5.43-2.3.93-4.7.75-6.84-.36-1.52-.77-2.88-1.93-3.95-3.3-1.07-1.37-1.64-3.05-1.64-4.81 0-1.46.39-2.88 1.15-4.08.76-1.2 1.83-2.22 3.12-2.9-1.05-.03-2.07.2-3.04.64-.97.44-1.87 1.12-2.61 1.99.78-.05 1.56-.25 2.29-.62-.73-.37-1.4-1.06-1.95-1.88-.55-.82-.84-1.74-.84-2.69 0-.95.19-1.86.56-2.69.37-.83.91-1.53 1.58-2.09-.77.16-1.55.33-2.3.56.73-.24 1.48-.47 2.22-.68.74-.21 1.48-.41 2.22-.61z" />
+                            </svg>
+                        </a>
+                        <a href="#" aria-label="Instagram" class="social-icon-footer">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path
+                                    d="M12 2C6.477 2 2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.77-1.63 1.563V12h2.77l-.443 2.89h-2.327v6.987C18.343 21.128 22 16.991 22 12c0-5.523-4.477-10-10-10z" />
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Fila de Copyright -->
+            <div class="border-t border-gray-100/30 mt-8 pt-6 text-center text-sm text-gray-300">
+                &copy; 2025 Municipio de Xonacatlán. Todos los derechos reservados.
+            </div>
+        </div>
+    </footer>
+
+</body>
+
+</html>

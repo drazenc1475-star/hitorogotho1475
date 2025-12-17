@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Municipal de Xonacatlán</title>
+    <!-- Carga de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        // Paleta Vino/Rubí y Dorado
+                        'primary-blue': '#720026',      // Color Vino/Rubí para acentos y enlaces
+                        'secondary-dark': '#4A0019',    // Color Vino Oscuro para encabezados y base
+                        'accent-light': '#ecf0f1',      // Fondo claro/detalles
+                        'bg-white': '#ffffff',          // Fondo principal
+                        'custom-dark-red': '#630a10',   // Navbar y fondo similar a secondary-dark
+                        'custom-yellow': '#f9d423',     // Dorado/Amarillo
+                        'custom-red-hover': '#991b1b',  // Vino oscuro en hover
+
+                        /* Colores del Footer */
+                        'footer-dark': '#4A0019',       // Vino Oscuro (Base)
+                        'footer-accent': '#FFD700',     // Dorado para títulos y acentos
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Estilos generales */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f6f9; /* Un gris muy claro para el fondo del portal */
+            min-height: 100vh;
+        }
+
+        /* Estilo para los módulos de información */
+        .info-module {
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+        }
+
+        .info-module:hover {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+            transform: translateY(-3px);
+            border-bottom: 4px solid #720026; 
+        }
+
+        /* Estilo para el banner central */
+        .main-banner {
+            background-color: #fcfcfc;
+            border-top: 5px solid #720026; 
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        /* Estilos del Footer */
+        .social-icon-footer {
+            color: #ffffff; 
+            transition: color 0.2s, transform 0.2s;
+        }
+        .social-icon-footer:hover {
+            color: #FFD700; 
+            transform: scale(1.1);
+        }
+        .footer-link {
+            transition: color 0.2s;
+            color: #ffffff; 
+            font-size: 0.875rem;
+        }
+        .footer-link:hover {
+            text-decoration: underline;
+            color: #FFD700;
+        }
+
+        /* Clases para el menú responsive (simulando Bootstrap collapse) */
+        /* Por defecto, oculto en mobile */
+        .nav-menu {
+            display: none;
+        }
+        /* Clase 'open' toggled por JS */
+        .nav-menu.open {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            background-color: #4A0019; /* Fondo vino oscuro para el menú colapsado */
+        }
+        .nav-link-item {
+            padding: 0.75rem 1rem;
+            display: block;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        /* Estilo de la línea de tiempo (incluida en el código original) - Se mantiene por si se usa más tarde */
+        .timeline {
+            position: relative;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px 0;
+        }
+        /* Media query para móviles en la línea de tiempo */
+        @media screen and (max-width: 600px) {
+            .timeline::after { left: 31px; }
+            .timeline-container { width: 100%; padding-left: 70px; padding-right: 25px; }
+            .timeline-container::after { left: 15px; margin-left: 0; right: unset; }
+            .right { left: 0%; }
+            .left .content::before, .right .content::before { border: none; }
+        }
+    </style>
+
+    <script>
+        // Array de imágenes con placeholders de placehold.co y colores del tema
+        const images = [
+            { url: "img/1.jpg", alt: "Artesanía de lana y textiles de Xonacatlán" },
+            { url: "img/2.jpg", alt: "Platillo tradicional con hongos en la Feria" },
+            { url: "img/3.jpg", alt: "Vista panorámica del centro histórico" },
+            { url: "img/4.jpg", alt: "Manufactura y venta de peluche artesanal" },
+            { url: "img/5.jpg",},
+            { url: "img/6.jpg",},
+            { url: "img/7.jpg",},
+            { url: "img/8.jpg",},
+            { url: "img/9.jpg",},
+            
+        ];
+
+        let currentSlide = 0;
+        const totalSlides = images.length;
+        let slideInterval;
+
+        // Función para mostrar la diapositiva en el índice dado
+        function showSlide(index) {
+            const carouselImage = document.getElementById('current-slide-img');
+            const indicatorContainer = document.getElementById('carousel-indicators');
+
+            if (!carouselImage || !indicatorContainer) return;
+
+            // Lógica para el bucle (loop)
+            if (index >= totalSlides) {
+                currentSlide = 0;
+            } else if (index < 0) {
+                currentSlide = totalSlides - 1;
+            } else {
+                currentSlide = index;
+            }
+
+            // Actualizar la imagen
+            carouselImage.src = images[currentSlide].url;
+            carouselImage.alt = images[currentSlide].alt;
+
+            // Actualizar indicadores (puntos)
+            indicatorContainer.querySelectorAll('.carousel-dot').forEach((dot, i) => {
+                dot.classList.remove('bg-footer-accent', 'opacity-100');
+                dot.classList.add('bg-gray-400', 'opacity-50');
+                if (i === currentSlide) {
+                    dot.classList.add('bg-footer-accent', 'opacity-100');
+                    dot.classList.remove('bg-gray-400', 'opacity-50');
+                }
+            });
+        }
+
+        // Navegación (Siguiente)
+        function nextSlide() {
+            showSlide(currentSlide + 1);
+        }
+
+        // Navegación (Anterior)
+        function prevSlide() {
+            showSlide(currentSlide - 1);
+        }
+
+        // Inicializar el carrusel
+        function createCarousel() {
+            const carouselContainer = document.getElementById('carousel-images');
+            const indicatorContainer = document.getElementById('carousel-indicators');
+
+            if (!carouselContainer || !indicatorContainer) return;
+
+            // 1. Crear el elemento de imagen si no existe
+            let initialImage = document.getElementById('current-slide-img');
+            if (!initialImage) {
+                initialImage = document.createElement('img');
+                // Añadimos 'h-[360px]' para asegurar altura mínima en móvil
+                initialImage.className = 'w-full h-auto object-cover rounded-lg transition-opacity duration-700 ease-in-out aspect-video md:h-[500px]'; 
+                initialImage.id = 'current-slide-img';
+                carouselContainer.appendChild(initialImage);
+            }
+
+            // 2. Crear indicadores
+            images.forEach((_, i) => {
+                const dot = document.createElement('button');
+                dot.className = 'carousel-dot w-3 h-3 rounded-full mx-1 transition duration-300 focus:outline-none opacity-50';
+                dot.onclick = () => {
+                    clearInterval(slideInterval); 
+                    showSlide(i);
+                    startAutoSlide(); 
+                };
+                indicatorContainer.appendChild(dot);
+            });
+
+            // 3. Inicializar la primera diapositiva
+            showSlide(0);
+
+            // 4. Iniciar auto-slide
+            startAutoSlide();
+        }
+
+        function startAutoSlide() {
+            if (slideInterval) clearInterval(slideInterval); 
+            slideInterval = setInterval(nextSlide, 5000); 
+        }
+
+        // Función para alternar el menú en móviles
+        function toggleMenu() {
+            const menu = document.getElementById('menu-list');
+            menu.classList.toggle('open');
+        }
+
+
+        // Asegurarse de que el JS se ejecute cuando el DOM esté listo
+        window.onload = function() {
+            createCarousel();
+        };
+
+        // Hacer las funciones de navegación accesibles globalmente desde el HTML (onclick)
+        window.prevSlide = prevSlide;
+        window.nextSlide = nextSlide;
+        window.toggleMenu = toggleMenu; 
+    </script>
+</head>
+
+<body class="antialiased pt-16 bg-[#f4f6f9]">
+
+    <!-- NAVBAR -->
+    <nav class="bg-custom-dark-red shadow-lg fixed top-0 left-0 right-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo -->
+                <div class="flex-shrink-0">
+                    <span class="text-xl font-extrabold text-custom-yellow flex items-center">
+                        <i class="fas fa-mountain mr-2"></i> Xonacatlán Interactivo
+                    </span>
+                </div>
+
+                <!-- Botón de Menú (Mobile) -->
+                <div class="flex md:hidden">
+                    <button id="menu-toggle-btn" onclick="toggleMenu()" class="text-custom-yellow hover:text-white focus:outline-none p-2 rounded-md">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+
+                <!-- Enlaces de Navegación (Desktop) -->
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4 text-sm font-medium">
+                        <!-- Usamos fragmentos # para simular navegación en una sola página -->
+                        <a href="in.html" class="text-custom-yellow hover:bg-custom-red-hover px-3 py-2 rounded-md transition duration-150"><i class="fas fa-home mr-1"></i> Inicio</a>
+                        <a href="historia.html" class="text-custom-yellow bg-custom-red-hover px-3 py-2 rounded-md transition duration-150"><i class="fas fa-book-open mr-1"></i> Historias</a>
+                        <a href="NuestrosSitios.html" class="text-custom-yellow hover:bg-custom-red-hover px-3 py-2 rounded-md transition duration-150"><i class="fas fa-map-marker-alt mr-1"></i> Sitios</a>
+                        <a href="arte.html" class="text-custom-yellow hover:bg-custom-red-hover px-3 py-2 rounded-md transition duration-150"><i class="fas fa-utensils mr-1"></i> Cultura</a>
+                        <a href="reseña.php" class="text-custom-yellow hover:bg-custom-red-hover px-3 py-2 rounded-md transition duration-150"><i class="fas fa-comment mr-1"></i> Reseña</a>
+                        <a href="ventas1.html" class="text-custom-yellow hover:bg-custom-red-hover px-3 py-2 rounded-md transition duration-150"><i class="fas fa-shopping-cart mr-1"></i> Carrito</a>
+                        <a href="acercade.html" class="text-custom-yellow hover:bg-custom-red-hover px-3 py-2 rounded-md transition duration-150"><i class="fas fa-info-circle mr-1"></i> Acerca de</a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        <!-- Enlaces de Navegación (Mobile Colapsado) -->
+        <div id="menu-list" class="nav-menu md:hidden">
+            <a href="in.html" class="text-custom-yellow nav-link-item hover:bg-custom-red-hover"><i class="fas fa-home mr-1"></i> Inicio</a>
+            <a href="historia.html" class="text-custom-yellow nav-link-item bg-custom-red-hover"><i class="fas fa-book-open mr-1"></i> Historias</a>
+            <a href="NuestrosSitios.html" class="text-custom-yellow nav-link-item hover:bg-custom-red-hover"><i class="fas fa-map-marker-alt mr-1"></i> Sitios</a>
+            <a href="arte.html" class="text-custom-yellow nav-link-item hover:bg-custom-red-hover"><i class="fas fa-utensils mr-1"></i> Cultura</a>
+            <a href="reseña.php" class="text-custom-yellow nav-link-item hover:bg-custom-red-hover"><i class="fas fa-comment mr-1"></i> Reseña</a>
+            <a href="ventas1.html" class="text-custom-yellow nav-link-item hover:bg-custom-red-hover"><i class="fas fa-shopping-cart mr-1"></i> Carrito</a>
+            <a href="acercade.html" class="text-custom-yellow nav-link-item hover:bg-custom-red-hover"><i class="fas fa-info-circle mr-1"></i> Acerca de</a>
+        </div>
+    </nav>
+    <!-- FIN NAVBAR -->
+
+
+    <!-- CONTENEDOR PRINCIPAL -->
+    <main class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8" id="inicio">
+
+        <!-- 2. BANNER PRINCIPAL: CULTURA Y TRADICIÓN -->
+        <div class="main-banner rounded-xl shadow-md p-8 mb-10 text-center">
+            <h1 class="text-5xl font-extrabold text-secondary-dark mb-2">
+                Identidad y Raíces de Xonacatlán
+            </h1>
+            <p class="text-xl text-gray-600 mb-6">
+                Consulta los módulos informativos de Artesanía y Gastronomía.
+            </p>
+            <!-- Ícono central de referencia cultural, color vino -->
+            <svg class="w-16 h-16 text-primary-blue mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c1.657 0 3 .895 3 2s-1.343 2-3 2c-1.657 0-3-.895-3-2s1.343-2 3-2z"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14c-1.657 0-3 .895-3 2s1.343 2 3 2c1.657 0 3-.895 3-2s-1.343-2-3-2z"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+        </div>
+        
+        <!-- 3. MÓDULOS DE INFORMACIÓN (GRID) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8" id="cultura">
+            
+            <!-- MÓDULO 1: ARTESANÍA TEXTIL Y MANUALIDADES -->
+            <div class="info-module bg-bg-white p-6 rounded-xl border border-gray-200">
+                <div class="flex items-center mb-4 border-b pb-3">
+                    <!-- Icono para Artesanía (Color Vino) -->
+                    <svg class="w-8 h-8 text-primary-blue mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h10M7 11h10M7 15h10M4 5h16a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V7a2 2 0 012-2z"></path>
+                    </svg>
+                    <h2 class="text-2xl font-semibold text-secondary-dark">Artesanía Textil: La Lana de Xonacatlán</h2>
+                </div>
+                
+                <p class="text-gray-700 mb-4 text-base leading-relaxed">
+                    El municipio es un pilar de la tradición textil, destacando en la manufactura de piezas de lana como **gabanes**, **cobijas**, chales y tapices. Esta actividad artesanal representa un motor económico y cultural.
+                </p>
+                
+                <div class="border-t border-gray-100 pt-4 mt-4">
+                    <h3 class="text-lg font-medium text-primary-blue mb-2">Otros Productos Destacados:</h3>
+                    <ul class="list-none space-y-2 text-gray-700 text-sm">
+                        <!-- Puntos de lista color vino -->
+                        <li class="flex items-start">
+                            <span class="mr-2 text-primary-blue">•</span>
+                            **Manufactura de Peluche:** Producción de muñecos de peluche, actividad reconocida a nivel regional.
+                        </li>
+                        <li class="flex items-start">
+                            <span class="mr-2 text-primary-blue">•</span>
+                            **Manualidades:** Trabajos en madera, cuero y la confección de esferas navideñas artesanales.
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="mt-6 text-right">
+                    <a href="#directorio" class="text-primary-blue font-medium hover:underline text-sm">
+                        Ver Directorio de Talleres →
+                    </a>
+                </div>
+            </div>
+
+            <!-- MÓDULO 2: RIQUEZA GASTRONÓMICA LOCAL -->
+            <div class="info-module bg-bg-white p-6 rounded-xl border border-gray-200">
+                <div class="flex items-center mb-4 border-b pb-3">
+                    <!-- Icono para Gastronomía (Color Vino) -->
+                    <svg class="w-8 h-8 text-primary-blue mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+                    </svg>
+                    <h2 class="text-2xl font-semibold text-secondary-dark">Gastronomía Tradicional y Eventos</h2>
+                </div>
+                
+                <p class="text-gray-700 mb-4 text-base leading-relaxed">
+                    La gastronomía local, resultado de las tradiciones indígenas otomíes y mexiquenses, ofrece platillos únicos como el **pipián**, revoltijo, habas blancas, malvas, y diversas preparaciones con productos lacustres (popocha, charales, acociles y ranas).
+                </p>
+                
+                <div class="border-t border-gray-100 pt-4 mt-4 bg-accent-light p-3 rounded-md">
+                    <h3 class="text-lg font-medium text-secondary-dark mb-2">Evento Destacado: Feria del Hongo</h3>
+                    <p class="text-sm text-gray-700">
+                        Se celebra la "Feria del Hongo", donde los platillos con hongos silvestres toman protagonismo, incluyendo versiones especiales de pipián con conejo y el popular **helado de hongo**.
+                    </p>
+                </div>
+
+                <div class="mt-6 text-right">
+                    <a href="#eventos" class="text-primary-blue font-medium hover:underline text-sm">
+                        Consultar Calendario de Eventos →
+                    </a>
+                </div>
+            </div>
+            
+        </div>
+        
+        <!-- 5. CARRUSEL DE IMÁGENES DESTACADAS -->
+        <div class="mt-16 mb-10">
+            <h2 class="text-3xl font-extrabold text-secondary-dark mb-8 text-center border-b pb-4">Galería de Identidad Local</h2>
+            
+            <div class="relative max-w-5xl mx-auto rounded-xl shadow-2xl overflow-hidden">
+                
+                <!-- Contenedor de la Imagen (donde se inyecta la imagen con JS) -->
+                <div id="carousel-images" class="w-full bg-gray-200">
+                    <!-- La imagen inicial se genera con JS -->
+                </div>
+
+                <!-- Botón Anterior -->
+                <button id="prev-btn" onclick="prevSlide()" class="absolute top-1/2 left-4 transform -translate-y-1/2 bg-secondary-dark/50 hover:bg-primary-blue/80 text-white p-3 rounded-full transition shadow-lg focus:outline-none z-10" aria-label="Diapositiva anterior">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                </button>
+
+                <!-- Botón Siguiente -->
+                <button id="next-btn" onclick="nextSlide()" class="absolute top-1/2 right-4 transform -translate-y-1/2 bg-secondary-dark/50 hover:bg-primary-blue/80 text-white p-3 rounded-full transition shadow-lg focus:outline-none z-10" aria-label="Diapositiva siguiente">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                </button>
+
+                <!-- Indicadores (Puntos) -->
+                <div id="carousel-indicators" class="absolute bottom-4 left-0 right-0 flex justify-center p-2">
+                    <!-- Los puntos se generan con JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. SECCIÓN DE HISTORIA/TIMELINE (Usando estilos del código original) -->
+        <div class="mt-16 mb-10" id="historia">
+            <h2 class="text-3xl font-extrabold text-secondary-dark mb-8 text-center border-b pb-4">Historia y Fechas Clave</h2>
+            
+            <div class="timeline">
+                <div class="timeline-container left visible">
+                    <div class="content bg-white p-6 rounded-lg shadow-md border-l-4 border-primary-blue">
+                        <h2 class="text-2xl font-bold text-primary-blue mb-1">1538</h2>
+                        <h3 class="text-lg font-semibold text-secondary-dark mb-2">Fundación del Pueblo</h3>
+                        <p class="text-gray-700">Establecimiento formal de Xonacatlán por órdenes de Fray Juan de Zumárraga. El nombre de origen náhuatl significa "Lugar de cebollas".</p>
+                    </div>
+                </div>
+
+                <div class="timeline-container right visible">
+                    <div class="content bg-white p-6 rounded-lg shadow-md border-r-4 border-primary-blue">
+                        <h2 class="text-2xl font-bold text-primary-blue mb-1">1825</h2>
+                        <h3 class="text-lg font-semibold text-secondary-dark mb-2">Erección del Municipio</h3>
+                        <p class="text-gray-700">Xonacatlán es elevado a la categoría de municipio libre del Estado de México tras la independencia.</p>
+                    </div>
+                </div>
+
+                <div class="timeline-container left visible">
+                    <div class="content bg-white p-6 rounded-lg shadow-md border-l-4 border-primary-blue">
+                        <h2 class="text-2xl font-bold text-primary-blue mb-1">Siglo XX</h2>
+                        <h3 class="text-lg font-semibold text-secondary-dark mb-2">Apogeo de la Lana</h3>
+                        <p class="text-gray-700">Consolidación de la tradición textil de lana, convirtiéndose en el principal motor económico y fuente de identidad del municipio.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+    </main>
+
+    <!-- PIE DE PÁGINA INSTITUCIONAL (Color Vino Oscuro, Estilo de la imagen) -->
+    <footer class="bg-footer-dark mt-12 text-gray-100">
+        
+        <!-- Secciones de Navegación del Footer -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
+                
+                <!-- Columna 1: Contacto Principal (Xonacatlán) -->
+                <div>
+                    <!-- Título Dorado Grande -->
+                    <h3 class="text-2xl font-bold mb-4 text-footer-accent">Xonacatlán</h3>
+                    <div class="space-y-1 text-sm">
+                        <!-- Texto blanco sin enlaces -->
+                        <p>Presidencia Municipal</p>
+                        <p>Av. Juárez #10, Col. Centro</p>
+                        <p>C.P. 52000</p>
+                    </div>
+                </div>
+
+                <!-- Columna 2: Explora -->
+                <div>
+                    <!-- Título Dorado con línea blanca abajo -->
+                    <h3 class="text-xl font-bold mb-4 text-footer-accent pb-1 border-b border-gray-100/30">Explora</h3>
+                    <ul class="space-y-2">
+                        <!-- Enlaces con estilo de la imagen -->
+                        <li><a href="in.html" class="footer-link">Inicio</a></li>
+                        <li><a href="historia.html" class="footer-link">Sitios Turísticos</a></li>
+                        <li><a href="arte.html" class="footer-link">Cultura y Arte</a></li>
+                        <li><a href="reseña.php" class="footer-link">Deja una Reseña</a></li>
+                        <li><a href="acercade.html" class="footer-link">Acerca de</a></li>
+                    </ul>
+                </div>
+
+                <!-- Columna 3: Transparencia -->
+                <div>
+                    <!-- Título Dorado con línea blanca abajo -->
+                    <h3 class="text-xl font-bold mb-4 text-footer-accent pb-1 border-b border-gray-100/30">Transparencia</h3>
+                    <ul class="space-y-2">
+                        <!-- Enlaces con estilo de la imagen -->
+                        <li><a href="#" class="footer-link">Aviso de Privacidad</a></li>
+                        <li><a href="#" class="footer-link">Términos y Condiciones</a></li>
+                    </ul>
+                </div>
+
+                <!-- Columna 4: Síguenos (Redes Sociales) -->
+                <div>
+                    <!-- Título Dorado con línea blanca abajo -->
+                    <h3 class="text-xl font-bold mb-4 text-footer-accent pb-1 border-b border-gray-100/30">Síguenos</h3>
+                    <div class="flex space-x-5 mt-4">
+                        <!-- Íconos sociales (Facebook, Twitter, Instagram) -->
+                        <a href="#" aria-label="Facebook" class="social-icon-footer">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.77-1.63 1.563V12h2.77l-.443 2.89h-2.327v6.987C18.343 21.128 22 16.991 22 12c0-5.523-4.477-10-10-10z"/></svg>
+                        </a>
+                        <a href="#" aria-label="Twitter" class="social-icon-footer">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.297 2.054a10.02 10.02 0 0110.4 2.833c.895-.213 1.74-.52 2.532-.905-.316.95-.972 1.83-1.87 2.44a4.9 4.9 0 002.26-.62c-.417.95-1.042 1.77-1.78 2.42.06.82.12 1.63-.03 2.45-.19 1.01-.52 2.03-1.05 2.94-1.25 2.2-3.1 4.14-5.41 5.43-2.3.93-4.7.75-6.84-.36-1.52-.77-2.88-1.93-3.95-3.3-1.07-1.37-1.64-3.05-1.64-4.81 0-1.46.39-2.88 1.15-4.08.76-1.2 1.83-2.22 3.12-2.9-1.05-.03-2.07.2-3.04.64-.97.44-1.87 1.12-2.61 1.99.78-.05 1.56-.25 2.29-.62-.73-.37-1.4-1.06-1.95-1.88-.55-.82-.84-1.74-.84-2.69 0-.95.19-1.86.56-2.69.37-.83.91-1.53 1.58-2.09-.77.16-1.55.33-2.3.56.73-.24 1.48-.47 2.22-.68.74-.21 1.48-.41 2.22-.61z"/></svg>
+                        </a>
+                        <a href="#" aria-label="Instagram" class="social-icon-footer">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.77-1.63 1.563V12h2.77l-.443 2.89h-2.327v6.987C18.343 21.128 22 16.991 22 12c0-5.523-4.477-10-10-10z"/></svg>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Fila de Copyright -->
+            <div class="border-t border-gray-100/30 mt-8 pt-6 text-center text-sm text-gray-300">
+                &copy; 2025 Municipio de Xonacatlán. Todos los derechos reservados.
+            </div>
+        </div>
+    </footer>
+    
+</body>
+</html>

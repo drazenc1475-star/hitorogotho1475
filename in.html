@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xonacatlán Interactivo: Mapa Turístico-Cultural Digital</title>
+
+    <!-- Incluye Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        /* ====================================
+            Estilos Personalizados y Generales
+            ==================================== */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+
+        /* Colores base */
+        .bg-custom-dark-red {
+            background-color: #630a10;
+        }
+
+        /* Vino muy oscuro para Navbar/Footer */
+        .text-custom-yellow {
+            color: #f9d423;
+        }
+
+        /* Amarillo Dorado para acentos/texto */
+        .border-custom-yellow {
+            border-color: #f9d423;
+        }
+
+        .hover\:bg-custom-red-hover:hover {
+            background-color: #991b1b;
+        }
+
+        /* Rojo intermedio */
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            padding-top: 70px;
+            /* Ajuste para la altura de la navbar fija */
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            /* ANIMACIÓN DE FONDO SUTIL: Degradado en movimiento */
+            background: linear-gradient(-45deg, #f7f7f7, #f0f0f0, #e8e8e8);
+            background-size: 300% 300%;
+            animation: bg-move 20s ease infinite;
+        }
+
+        /* ===== BARRA DE NAVEGACIÓN MODIFICADA - FIJA ARRIBA ===== */
+        .navbar-custom {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            width: 100% !important;
+            background-color: #630a10 !important;
+            /* Color rojo oscuro de Xonacatlán */
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            z-index: 9999 !important;
+            /* Valor muy alto para asegurar que esté arriba de todo */
+            height: 70px;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+
+        .navbar-custom .container-fluid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 100%;
+            padding: 0 20px;
+        }
+
+        .navbar-custom .navbar-brand,
+        .navbar-custom .navbar-nav .nav-link {
+            color: #f9d423 !important;
+            /* Amarillo dorado de Xonacatlán */
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+        }
+
+        .navbar-custom .navbar-brand i,
+        .navbar-custom .navbar-nav .nav-link i {
+            margin-right: 8px;
+        }
+
+        .navbar-custom .navbar-brand {
+            font-size: 1.25rem;
+            font-weight: 800;
+        }
+
+        .navbar-custom .navbar-nav .nav-link {
+            padding: 10px 15px !important;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+
+        .navbar-custom .navbar-nav .nav-link:hover {
+            color: #ffeb3b !important;
+            /* Amarillo más claro al pasar el ratón */
+            background-color: rgba(153, 27, 27, 0.3);
+            /* Fondo rojo claro */
+            transform: translateY(-2px);
+        }
+
+        .navbar-custom .navbar-collapse {
+            flex-grow: 1;
+        }
+
+        .navbar-custom .navbar-nav {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+
+        .navbar-custom .navbar-toggler {
+            border: 1px solid #f9d423;
+            color: #f9d423;
+            font-size: 1.25rem;
+            padding: 8px;
+        }
+
+        .navbar-custom .navbar-toggler-icon {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28249, 212, 35, 1%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+        }
+
+        @media (max-width: 768px) {
+            .navbar-custom .navbar-nav {
+                padding: 10px 0;
+                background-color: #630a10;
+                border-radius: 0 0 8px 8px;
+            }
+
+            .navbar-custom .nav-link {
+                padding: 10px 20px !important;
+            }
+
+            body {
+                padding-top: 60px;
+            }
+        }
+
+        /* CORRECCIÓN DE ALINEACIÓN DE ÍCONOS Y TEXTO EN EL NAVBAR */
+        .nav-link-item {
+            display: flex;
+            /* Habilitar Flexbox */
+            align-items: center;
+            /* Alinear verticalmente al centro */
+            white-space: nowrap;
+            /* Evita que los textos se envuelvan */
+            font-size: 0.9rem;
+            /* Reducir ligeramente la fuente para el look compacto */
+        }
+
+        /* Estilos de Línea de Tiempo (Solo incluidos, no se usan en esta página) */
+        .timeline {
+            position: relative;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px 0;
+        }
+
+        .timeline::after {
+            content: '';
+            position: absolute;
+            width: 6px;
+            background-color: #991b1b;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            margin-left: -3px;
+        }
+
+        .timeline-container {
+            padding: 10px 40px;
+            position: relative;
+            background-color: inherit;
+            width: 50%;
+            opacity: 0;
+            /* Inicialmente oculto para animación */
+            transform: translateY(20px);
+            transition: all 0.6s ease-in-out;
+        }
+
+        .timeline-container.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .hidden-event {
+            display: none;
+        }
+
+        /* Para el filtro */
+
+        .timeline-container::after {
+            content: '';
+            position: absolute;
+            width: 25px;
+            height: 25px;
+            right: -17px;
+            background-color: white;
+            border: 4px solid #f97316;
+            /* Naranja fuerte para el círculo */
+            top: 15px;
+            border-radius: 50%;
+            z-index: 1;
+        }
+
+        .left {
+            left: 0;
+        }
+
+        .right {
+            left: 50%;
+        }
+
+        .left::after {
+            left: unset;
+            right: -17px;
+        }
+
+        .right::after {
+            left: -16px;
+        }
+
+        /* Flechas */
+        .left .content::before {
+            content: " ";
+            height: 0;
+            position: absolute;
+            top: 22px;
+            width: 0;
+            z-index: 1;
+            right: 30px;
+            border: medium solid white;
+            border-width: 10px 0 10px 10px;
+            border-color: transparent transparent transparent white;
+        }
+
+        .right .content::before {
+            content: " ";
+            height: 0;
+            position: absolute;
+            top: 22px;
+            width: 0;
+            z-index: 1;
+            left: 30px;
+            border: medium solid white;
+            border-width: 10px 10px 10px 0;
+            border-color: transparent white transparent transparent;
+        }
+
+        .filter-button.active {
+            background-color: #630a10;
+            color: #f9d423;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        @media screen and (max-width: 600px) {
+            .timeline::after {
+                left: 31px;
+            }
+
+            .timeline-container {
+                width: 100%;
+                padding-left: 70px;
+                padding-right: 25px;
+            }
+
+            .timeline-container::after {
+                left: 15px;
+                margin-left: 0;
+                right: unset;
+            }
+
+            .right {
+                left: 0%;
+            }
+
+            .left .content::before,
+            .right .content::before {
+                border: none;
+            }
+        }
+
+        /* ====================================
+            Estilos de Contenido (Ajustados a los nuevos colores)
+            ==================================== */
+
+        /* Hero Section */
+        .hero {
+            /* Imagen del Hero con Xonacatlán de fondo */
+            background: linear-gradient(rgba(0, 0, 0, .6), rgba(0, 0, 0, .5)), url('https://i0.wp.com/seunonoticias.net/wp-content/uploads/2023/05/2-cosas-que-han-hecho-que-xonacatlan-sea-famoso-en-mexico-160494.jpg?resize=640%2C395&ssl=1') center/cover no-repeat;
+            height: 65vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            text-align: center;
+            text-shadow: 0 0 10px rgba(0, 0, 0, 0.8);
+            border-bottom: 8px solid #630a10;
+            /* Usamos el nuevo Dark Red */
+            animation: fadeIn 1s ease-out;
+            margin-top: -10px;
+            /* Compensa la altura de la navbar */
+        }
+
+        .hero h1 {
+            font-size: clamp(2rem, 5vw, 4rem);
+            font-weight: 900;
+            line-height: 1.1;
+            padding-bottom: 0.5rem;
+            border-bottom: 3px solid #f9d423;
+            /* Usamos el nuevo Custom Yellow */
+            display: inline-block;
+        }
+
+        /* Botón de Llamada a la Acción (CTA) */
+        .btn-custom-cta {
+            background-color: #f9d423;
+            /* Custom Yellow */
+            color: #630a10 !important;
+            /* Custom Dark Red */
+            font-weight: 700;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(99, 10, 16, 0.3);
+            border-radius: 8px;
+            border: 2px solid #630a10;
+        }
+
+        .btn-custom-cta:hover {
+            background-color: #e0b800;
+            /* Dorado más oscuro al pasar el ratón */
+            transform: translateY(-2px);
+            box-shadow: 0 6px 10px rgba(99, 10, 16, 0.4);
+        }
+
+        /* CARD DE BIENVENIDA */
+        .welcome-card {
+            max-width: 450px;
+            margin: 2rem auto;
+            background-color: #fff;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            text-align: center;
+            padding-bottom: 1.5rem;
+        }
+
+        .welcome-card img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-top-left-radius: 15px;
+            border-top-right-radius: 15px;
+        }
+
+        .welcome-card h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #630a10;
+            /* Custom Dark Red */
+            margin-top: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Bloques de características */
+        .feature-block {
+            padding: 2.5rem 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+            background-color: #ffffff;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            height: 100%;
+            border: 1px solid rgba(99, 10, 16, 0.1);
+        }
+
+        .feature-block:hover {
+            box-shadow: 0 8px 25px rgba(99, 10, 16, 0.15);
+            transform: translateY(-5px);
+        }
+
+        .feature-block i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #630a10;
+            /* Custom Dark Red */
+            transition: color 0.3s;
+        }
+
+        .feature-block:hover i {
+            color: #f9d423;
+            /* Custom Yellow */
+        }
+
+        /* Footer Styles */
+        footer {
+            background: #400000;
+            color: #fff;
+            margin-top: auto;
+        }
+
+        footer a {
+            color: #ccc;
+            text-decoration: none
+        }
+
+        footer a:hover {
+            color: #f9d423
+        }
+
+        /* Custom Yellow */
+
+
+        /* Animaciones */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* Animación de fondo sutil */
+        @keyframes bg-move {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        /* Animación sencilla para el botón CTA */
+        .btn-cta-pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(249, 212, 35, 0.7);
+            }
+
+            70% {
+                box-shadow: 0 0 0 10px rgba(249, 212, 35, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(249, 212, 35, 0);
+            }
+        }
+    </style>
+</head>
+
+<body class="antialiased">
+    <!-- BARRA DE NAVEGACIÓN MODIFICADA - AHORA SI FIJA ARRIBA -->
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="in.html">
+                <i class="fas fa-map-marked-alt me-2"></i>
+                MapaTurístico Xonacatlán
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="menu">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="in.html"><i class="fas fa-home me-1"></i> Inicio</a>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" href="historia.html"><i class="fas fa-book me-1"></i>
+                            Nuestras Historias</a></li>
+                    <li class="nav-item"><a class="nav-link" href="NuestrosSitios.html"><i
+                                class="fas fa-map-pin me-1"></i> Nuestros Sitios</a></li>
+                    <li class="nav-item"><a class="nav-link" href="arte.html"><i class="fas fa-utensils me-1"></i>
+                            Artesanía y Gastronomía</a></li>
+                    <li class="nav-item"><a class="nav-link" href="acercade.html"><i
+                                class="fas fa-info-circle me-1"></i> Acerca de</a></li>
+                    <li class="nav-item"><a class="nav-link" href="reseña.php"><i class="fas fa-comment-dots me-1"></i>
+                            Agregar Reseña</a></li>
+                    <li class="nav-item"><a class="nav-link" href="ventas.html"><i
+                                class="fas fa-shopping-cart me-1"></i> Carrito</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="hero">
+        <div class="container mx-auto px-4">
+            <h1>Xonacatlán Interactivo: Mapa Turístico-Cultural Digital</h1>
+            <p class="mt-4 font-light p-2 rounded text-lg" style="background-color: rgba(10, 10, 10, 0.6);">
+                Descubre un lugar donde la tradición, la historia y la belleza natural se unen.
+            </p>
+        </div>
+    </div>
+
+    <!-- Main Content: Área principal con la nueva tarjeta de bienvenida y 3 bloques -->
+    <main class="container mx-auto my-10 flex-grow-1 text-center px-4">
+
+        <!-- TARJETA DE BIENVENIDA -->
+        <div class="welcome-card">
+            <!-- Imagen de los letreros de Xonacatlán (URL actualizada) -->
+            <img src="https://notidex.com/wp-content/uploads/2023/12/Noticias-de-Xonacatlan.jpg"
+                onerror="this.onerror=null;this.src='https://placehold.co/450x250/333333/ffffff?text=XONACATLAN+BIENVENIDA'"
+                alt="Letras Monumentales de Xonacatlán, Estado de México">
+            <div class="px-3">
+                <h2>Xonacatlán, Estado de México</h2>
+                <p class="text-gray-600 mb-6">
+                    Este municipio mexiquense combina tradición, historia y ecoturismo.
+                </p>
+                <!-- Botón CTA con los nuevos colores -->
+                <a href="NuestrosSitios.html" class="btn btn-custom-cta px-5 py-2 inline-block no-underline">
+                    <i class="fas fa-location-arrow mr-2"></i> Descubre sus Sitios
+                </a>
+            </div>
+        </div>
+
+
+        <!-- Header Section -->
+        <section class="mb-10 mt-10">
+            <h2 class="font-bold text-4xl text-custom-dark-red mb-3">
+                <i class="fas fa-route mr-2"></i>Tu Aventura Continúa
+            </h2>
+            <p class="text-gray-500 text-xl mx-auto" style="max-width:900px">
+                Explora lo esencial del municipio a través de nuestros ejes principales de interés turístico y cultural.
+            </p>
+            <!-- Línea separadora con Custom Yellow -->
+            <hr class="border-t-4 border-custom-yellow opacity-75 mx-auto my-4" style="width:100px">
+        </section>
+
+        <!-- Bloques de Características -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+
+            <!-- Bloque 1: Sitios Turísticos -->
+            <div class="flex">
+                <a href="NuestrosSitios.html" class="feature-block text-decoration-none text-dark w-full">
+                    <i class="fas fa-map-marked-alt"></i>
+                    <h3 class="text-lg font-bold text-custom-dark-red mt-3">Rutas y Lugares Clave</h3>
+                    <p class="text-sm text-gray-500 mb-0">
+                        Localiza templos, parques ecológicos y puntos históricos en nuestro mapa interactivo.
+                    </p>
+                </a>
+            </div>
+
+            <!-- Bloque 2: Cultura y Sabor -->
+            <div class="flex">
+                <a href="arte.html" class="feature-block text-decoration-none text-dark w-full">
+                    <i class="fas fa-paint-brush"></i>
+                    <h3 class="text-lg font-bold text-custom-dark-red mt-3">Artesanía y Gastronomía</h3>
+                    <p class="text-sm text-gray-500 mb-0">
+                        Sumérgete en el sabor y el color de las tradiciones, platillos típicos y talento local.
+                    </p>
+                </a>
+            </div>
+
+            <!-- Bloque 3: Historias y Crónicas -->
+            <div class="flex">
+                <a href="historia.html" class="feature-block text-decoration-none text-dark w-full">
+                    <i class="fas fa-scroll"></i>
+                    <h3 class="text-lg font-bold text-custom-dark-red mt-3">Leyendas y Orígenes</h3>
+                    <p class="text-sm text-gray-500 mb-0">
+                        Descubre la riqueza del pasado, desde la época prehispánica hasta la actualidad.
+                    </p>
+                </a>
+            </div>
+
+        </section>
+
+        <!-- Call to Action Central con animación (pulso) -->
+        <a href="NuestrosSitios.html"
+            class="btn btn-custom-cta text-lg px-8 py-3 shadow-xl btn-cta-pulse inline-block no-underline">
+            <i class="fas fa-compass mr-2"></i> ¡Comienza a Explorar Xonacatlán!
+        </a>
+        <p class="text-gray-500 text-sm mt-3">
+            O navega por todas las secciones usando el menú superior.
+        </p>
+
+    </main>
+
+    <!-- Footer Section (Usando un color oscuro similar al Dark Red del usuario) -->
+    <footer class="bg-custom-dark-red text-white pt-10 pb-6 mt-auto">
+        <div class="container-lg mx-auto px-4">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+
+                <!-- Columna 1: Información de Contacto -->
+                <div class="mb-4">
+                    <h3 class="text-xl font-bold text-custom-yellow mb-3">Xonacatlán</h3>
+                    <p class="text-gray-400 text-sm">Presidencia Municipal<br>Av. Juárez #10, Col. Centro</p>
+                </div>
+
+                <!-- Columna 2: Explorar (Sincronizado con el menú) -->
+                <div class="mb-4">
+                    <h4 class="text-base font-semibold border-b border-gray-700 pb-2 mb-3">Explora</h4>
+                    <ul class="list-none space-y-1 text-sm">
+                        <li><a href="index.html" class="text-gray-300 hover:text-custom-yellow">Inicio</a></li>
+                        <li><a href="historia.html" class="text-gray-300 hover:text-custom-yellow">Historias</a></li>
+                        <li><a href="NuestrosSitios.html" class="text-gray-300 hover:text-custom-yellow">Sitios</a></li>
+                        <li><a href="arte.html" class="text-gray-300 hover:text-custom-yellow">Cultura</a></li>
+                        <li><a href="reseña.php" class="text-gray-300 hover:text-custom-yellow">Reseña</a></li>
+                        <li><a href="acercade.html" class="text-gray-300 hover:text-custom-yellow">Acerca de</a></li>
+                        <li class="nav-item"><a class="nav-link" href="ventas1.html"><i
+                                    class="fas fa-shopping-cart me-1"></i> Carrito</a></li>
+
+                        <!-- Eliminado "Archivo" del Footer -->
+                    </ul>
+                </div>
+
+                <!-- Columna 3: Legal -->
+                <div class="mb-4">
+                    <h4 class="text-base font-semibold border-b border-gray-700 pb-2 mb-3">Legal</h4>
+                    <ul class="list-none space-y-1 text-sm">
+                        <li><a href="#" class="text-gray-300 hover:text-custom-yellow">Aviso de Privacidad</a></li>
+                        <li><a href="#" class="text-gray-300 hover:text-custom-yellow">Términos y Condiciones</a></li>
+                    </ul>
+                </div>
+
+                <!-- Columna 4: Síguenos -->
+                <div class="mb-4">
+                    <h4 class="text-base font-semibold border-b border-gray-700 pb-2 mb-3">Síguenos</h4>
+                    <div class="flex space-x-4 mb-3">
+                        <a href="#" class="text-white text-xl hover:text-custom-yellow"><i
+                                class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="text-white text-xl hover:text-custom-yellow"><i
+                                class="fab fa-twitter"></i></a>
+                        <a href="#" class="text-white text-xl hover:text-custom-yellow"><i
+                                class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Derechos de Autor -->
+            <div class="border-t border-gray-700 mt-6 pt-4 text-center">
+                <p class="text-sm mb-0 text-gray-400">© 2025 Municipio de Xonacatlán. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Incluir Bootstrap JS para el menú móvil -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

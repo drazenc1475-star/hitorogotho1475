@@ -1,0 +1,122 @@
+
+
+
+        /* Estilos generales del sitio */
+        .header-red, .footer-red {
+            background-color: #B22222; /* Rojo principal */
+        }
+        .footer-social-bar {
+            background-color: #000000;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+    .navbar {
+      background: linear-gradient(90deg, #ff0000, #cc0000);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+        
+        /* --- Estilos Específicos de las Tarjetas de Creadores --- */
+        .creator-grid {
+            display: grid;
+            /* Diseño responsivo: 1 columna en móvil, 2 en sm, 3 en lg */
+            grid-template-columns: repeat(1, minmax(0, 1fr)); 
+            gap: 2rem;
+        }
+        @media (min-width: 640px) { /* sm breakpoint */
+            .creator-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+        @media (min-width: 1024px) { /* lg breakpoint */
+            .creator-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        .creator-card {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            border: 2px solid transparent;
+        }
+
+        .creator-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .creator-card.active {
+            border-color: #B22222;
+            box-shadow: 0 0 0 4px rgba(178, 34, 34, 0.5); /* Anillo de color rojo */
+        }
+
+        .card-header {
+            background-color: #000000;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .card-header img {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            margin: 0 auto 10px;
+            object-fit: cover;
+            border: 3px solid white;
+        }
+
+        .card-header .name {
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .card-header .role {
+            font-size: 0.9rem;
+            font-weight: 400;
+            color: #ccc;
+        }
+        
+        /* Contenido Ocultable */
+        .card-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out, padding 0.4s ease-out;
+            padding: 0 20px;
+        }
+
+        .creator-card.active .card-content {
+            max-height: 500px; /* Suficiente para expandir el contenido */
+            padding: 20px;
+        }
+        
+        .card-description {
+            color: #444;
+            margin-bottom: 15px;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        .sci-links {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            padding-top: 10px;
+            border-top: 1px solid #eee;
+        }
+
+        .sci-links a {
+            color: #B22222;
+            transition: color 0.3s;
+        }
+
+        .sci-links a:hover {
+            color: #000000;
+        }
+    

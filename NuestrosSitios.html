@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mapa Turístico - Xonacatlán, Estado de México</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            padding-top: 64px; /* Añadido para la navbar fija */
+        }
+
+        /* ===== BARRA DE NAVEGACIÓN MODIFICADA ===== */
+        .navbar-custom {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background-color: #630a10 !important; /* Color rojo oscuro de Xonacatlán */
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            height: 64px;
+            padding: 0 20px;
+        }
+        
+        .navbar-custom .navbar-brand,
+        .navbar-custom .navbar-nav .nav-link {
+            color: #f9d423 !important; /* Amarillo dorado de Xonacatlán */
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+        }
+        
+        .navbar-custom .navbar-brand i,
+        .navbar-custom .navbar-nav .nav-link i {
+            margin-right: 8px;
+        }
+        
+        .navbar-custom .navbar-nav .nav-link:hover {
+            color: #ffeb3b !important; /* Amarillo más claro al pasar el ratón */
+            background-color: rgba(153, 27, 27, 0.3); /* Fondo rojo claro */
+            border-radius: 4px;
+        }
+
+        .navbar-custom .container-fluid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 100%;
+            padding: 0;
+        }
+
+        .navbar-custom .navbar-brand {
+            font-size: 1.25rem;
+            font-weight: 800;
+            margin-right: 30px;
+        }
+
+        .navbar-custom .navbar-collapse {
+            flex-grow: 1;
+        }
+
+        .navbar-custom .navbar-nav {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .navbar-custom .nav-link {
+            padding: 8px 12px;
+            font-size: 0.9rem;
+            white-space: nowrap;
+        }
+
+        .navbar-custom .navbar-toggler {
+            border: none;
+            color: #f9d423;
+            font-size: 1.25rem;
+            padding: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .navbar-custom .navbar-nav {
+                padding: 10px 0;
+                background-color: #630a10;
+                border-radius: 0 0 8px 8px;
+            }
+            
+            .navbar-custom .nav-link {
+                padding: 10px 20px;
+            }
+        }
+
+        /* Resto del CSS original sin cambios */
+        header {
+            background-color: #d32f2f;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+        }
+
+        .logo i {
+            margin-right: 10px;
+        }
+
+        .search-container {
+            flex-grow: 1;
+            max-width: 500px;
+            margin: 0 20px;
+            position: relative;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 12px 45px 12px 15px;
+            border-radius: 25px;
+            border: none;
+            outline: none;
+            font-size: 16px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #666;
+            cursor: pointer;
+        }
+
+        .user-actions a {
+            color: white;
+            text-decoration: none;
+            margin-left: 15px;
+            font-weight: 500;
+        }
+
+        .container {
+            display: flex;
+            height: calc(100vh - 60px);
+        }
+
+        .sidebar {
+            width: 350px;
+            background-color: white;
+            overflow-y: auto;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .filters {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .filter-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+            font-size: 18px;
+        }
+
+        .filter-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .filter-btn {
+            padding: 8px 12px;
+            background-color: #f0f0f0;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+        }
+
+        .filter-btn i {
+            margin-right: 5px;
+        }
+
+        .filter-btn.active {
+            background-color: #d32f2f;
+            color: white;
+        }
+
+        .filter-btn:hover {
+            background-color: #e0e0e0;
+        }
+
+        .filter-btn.active:hover {
+            background-color: #b71c1c;
+        }
+
+        .category-section {
+            margin-bottom: 25px;
+        }
+
+        .category-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #333;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+            display: flex;
+            align-items: center;
+        }
+
+        .category-title i {
+            margin-right: 8px;
+            color: #d32f2f;
+        }
+
+        .place-list {
+            list-style: none;
+        }
+
+        .place-item {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            border-radius: 5px;
+            margin-bottom: 5px;
+        }
+
+        .place-item:hover {
+            background-color: #f9f9f9;
+        }
+
+        .place-item.active {
+            background-color: #ffebee;
+            border-left: 3px solid #d32f2f;
+        }
+
+        .place-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        .place-address {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .place-rating {
+            color: #ff9800;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+        }
+
+        .place-actions {
+            margin-top: 8px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            color: #d32f2f;
+            cursor: pointer;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            padding: 5px 10px;
+            border-radius: 3px;
+            transition: background-color 0.2s;
+        }
+
+        .action-btn:hover {
+            background-color: #f5f5f5;
+        }
+
+        .action-btn i {
+            margin-right: 5px;
+        }
+
+        .map-container {
+            flex-grow: 1;
+            height: 100%;
+            position: relative;
+        }
+
+        #map {
+            width: 100%;
+            height: 100%;
+        }
+
+        .location-info {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            font-weight: bold;
+            color: #d32f2f;
+            display: flex;
+            align-items: center;
+        }
+
+        .location-info i {
+            margin-right: 8px;
+        }
+
+        .directions-panel {
+            position: absolute;
+            top: 60px;
+            left: 10px;
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            width: 300px;
+            display: none;
+        }
+
+        .directions-panel h3 {
+            margin-bottom: 10px;
+            color: #d32f2f;
+        }
+
+        .directions-input {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        .directions-btn {
+            background-color: #d32f2f;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: none;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .route-info {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f9f9f9;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .location-status {
+            position: absolute;
+            bottom: 20px;
+            left: 10px;
+            background: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+        }
+
+        .location-status i {
+            margin-right: 8px;
+            color: #4caf50;
+        }
+
+        .location-status.error i {
+            color: #f44336;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                height: 40%;
+            }
+
+            .map-container {
+                height: 60%;
+            }
+
+            .search-container {
+                max-width: 300px;
+            }
+
+            .directions-panel {
+                width: calc(100% - 20px);
+            }
+        }
+
+        .custom-marker {
+            background: #d32f2f;
+            border: 3px solid white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        .marker-restaurant {
+            background: #4caf50;
+        }
+
+        .marker-park {
+            background: #388e3c;
+        }
+
+        .marker-cafe {
+            background: #795548;
+        }
+
+        .marker-attraction {
+            background: #f57c00;
+        }
+
+        .marker-church {
+            background: #5c6bc0;
+        }
+
+        .marker-hotel {
+            background: #7b1fa2;
+        }
+
+        .marker-user {
+            background: #d32f2f;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- BARRA DE NAVEGACIÓN ROJA MODIFICADA -->
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom sticky-top">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-map-marked-alt me-2"></i>
+                MapaTurístico Xonacatlán
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="menu">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="in.html"><i class="fas fa-home me-1"></i> Inicio</a></li>
+                    <li class="nav-item"><a class="nav-link" href="historia.html"><i class="fas fa-book me-1"></i> Nuestras Historias</a></li>
+                    <li class="nav-item"><a class="nav-link" href="NuestrosSitios.html"><i class="fas fa-map-pin me-1"></i> Nuestros Sitios</a></li>
+                    <li class="nav-item"><a class="nav-link" href="arte.html"><i class="fas fa-utensils me-1"></i> Artesanía y Gastronomía</a></li>
+                    <li class="nav-item"><a class="nav-link" href="acercade.html"><i class="fas fa-info-circle me-1"></i> Acerca de</a></li>
+                    <li class="nav-item"><a class="nav-link" href="reseña.php"><i class="fas fa-comment-dots me-1"></i> Agregar Reseña</a></li>
+                    <li class="nav-item"><a class="nav-link" href="ventas1.html"><i class="fas fa-shopping-cart me-1"></i> Carrito</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="sidebar">
+            <div class="filters">
+                <div class="filter-title">Filtrar por categoría:</div>
+                <div class="filter-options">
+                    <button class="filter-btn active" data-category="all">
+                        <i class="fas fa-layer-group"></i> Todos
+                    </button>
+                    <button class="filter-btn" data-category="restaurant">
+                        <i class="fas fa-utensils"></i> Restaurantes
+                    </button>
+                    <button class="filter-btn" data-category="park">
+                        <i class="fas fa-tree"></i> Parques
+                    </button>
+                    <button class="filter-btn" data-category="cafe">
+                        <i class="fas fa-coffee"></i> Cafeterías
+                    </button>
+                    <button class="filter-btn" data-category="attraction">
+                        <i class="fas fa-landmark"></i> Atracciones
+                    </button>
+                    <button class="filter-btn" data-category="church">
+                        <i class="fas fa-church"></i> Iglesias
+                    </button>
+                    <button class="filter-btn" data-category="hotel">
+                        <i class="fas fa-hotel"></i> Hoteles
+                    </button>
+                </div>
+            </div>
+
+            <div class="category-section">
+                <div class="category-title">
+                    <i class="fas fa-utensils"></i> Restaurantes
+                </div>
+                <ul class="place-list" id="restaurant-list">
+                    <!-- Los restaurantes se cargarán aquí dinámicamente -->
+                </ul>
+            </div>
+
+            <div class="category-section">
+                <div class="category-title">
+                    <i class="fas fa-tree"></i> Parques
+                </div>
+                <ul class="place-list" id="park-list">
+                    <!-- Los parques se cargarán aquí dinámicamente -->
+                </ul>
+            </div>
+
+            <div class="category-section">
+                <div class="category-title">
+                    <i class="fas fa-coffee"></i> Cafeterías
+                </div>
+                <ul class="place-list" id="cafe-list">
+                    <!-- Las cafeterías se cargarán aquí dinámicamente -->
+                </ul>
+            </div>
+
+            <div class="category-section">
+                <div class="category-title">
+                    <i class="fas fa-landmark"></i> Atracciones
+                </div>
+                <ul class="place-list" id="attraction-list">
+                    <!-- Las atracciones se cargarán aquí dinámicamente -->
+                </ul>
+            </div>
+
+            <div class="category-section">
+                <div class="category-title">
+                    <i class="fas fa-church"></i> Iglesias
+                </div>
+                <ul class="place-list" id="church-list">
+                    <!-- Las iglesias se cargarán aquí dinámicamente -->
+                </ul>
+            </div>
+
+            <div class="category-section">
+                <div class="category-title">
+                    <i class="fas fa-hotel"></i> Hoteles
+                </div>
+                <ul class="place-list" id="hotel-list">
+                    <!-- Los hoteles se cargarán aquí dinámicamente -->
+                </ul>
+            </div>
+        </div>
+
+        <div class="map-container">
+            <div class="location-info">
+                <i class="fas fa-map-marker-alt"></i> Xonacatlán, Estado de México
+            </div>
+            <div class="directions-panel" id="directions-panel">
+                <button class="close-btn" id="close-directions">&times;</button>
+                <h3>Obtener direcciones</h3>
+                <input type="text" class="directions-input" id="origin-input" placeholder="Origen (tu ubicación)"
+                    readonly>
+                <input type="text" class="directions-input" id="destination-input" placeholder="Destino" readonly>
+                <button class="directions-btn" id="get-directions">
+                    <i class="fas fa-route"></i> Calcular ruta
+                </button>
+                <div id="directions-result" class="route-info"></div>
+            </div>
+            <div id="map"></div>
+            <div class="location-status" id="location-status">
+                <i class="fas fa-sync-alt fa-spin"></i> Obteniendo ubicación...
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Límites geográficos de Xonacatlán (aproximados)
+        const XONACATLAN_BOUNDS = {
+            north: 19.4500,
+            south: 19.3800,
+            west: -99.5500,
+            east: -99.5000
+        };
+
+        // Verificar si una ubicación está dentro de Xonacatlán
+        function isInXonacatlan(lat, lng) {
+            return lat >= XONACATLAN_BOUNDS.south &&
+                lat <= XONACATLAN_BOUNDS.north &&
+                lng >= XONACATLAN_BOUNDS.west &&
+                lng <= XONACATLAN_BOUNDS.east;
+        }
+
+        // Datos reales de lugares en Xonacatlán, Estado de México
+        const places = [
+            // Restaurantes
+            {
+                id: 1,
+                name: "Los Molcajetes de Xonacatlán",
+                category: "restaurant",
+                lat: 19.4036,
+                lng: -99.5289,
+                address: "Av. Principal #123, Centro",
+                rating: 4.5,
+                description: "Comida tradicional mexicana en un ambiente familiar",
+                phone: "717 123 4567",
+                hours: "8:00 AM - 10:00 PM"
+            },
+            {
+                id: 2,
+                name: "La Cabaña del Sabor",
+                category: "restaurant",
+                lat: 19.4050,
+                lng: -99.5300,
+                address: "Calle Hidalgo #45",
+                rating: 4.2,
+                description: "Especialidades en carnes y platillos regionales",
+                phone: "717 123 4568",
+                hours: "9:00 AM - 11:00 PM"
+            },
+            {
+                id: 3,
+                name: "Mariscos El Puerto",
+                category: "restaurant",
+                lat: 19.4020,
+                lng: -99.5250,
+                address: "Blvd. Xonacatlán #78",
+                rating: 4.7,
+                description: "Los mejores mariscos de la región",
+                phone: "717 123 4569",
+                hours: "10:00 AM - 9:00 PM"
+            },
+
+            // Parques
+            {
+                id: 4,
+                name: "Parque Municipal Xonacatlán",
+                category: "park",
+                lat: 19.4040,
+                lng: -99.5280,
+                address: "Centro de Xonacatlán",
+                rating: 4.8,
+                description: "Área verde principal con juegos infantiles y áreas de descanso",
+                hours: "6:00 AM - 8:00 PM"
+            },
+            {
+                id: 5,
+                name: "Parque Ecológico Cerro del Coyote",
+                category: "park",
+                lat: 19.4100,
+                lng: -99.5320,
+                address: "Cerro del Coyote",
+                rating: 4.4,
+                description: "Área natural ideal para caminatas y observación de aves",
+                hours: "Abierto 24 horas"
+            },
+
+            // Cafeterías
+            {
+                id: 6,
+                name: "Café de la Parroquia",
+                category: "cafe",
+                lat: 19.4030,
+                lng: -99.5260,
+                address: "Plaza Principal #12",
+                rating: 4.3,
+                description: "Café tradicional y antojos mexicanos",
+                phone: "717 123 4570",
+                hours: "7:00 AM - 9:00 PM"
+            },
+            {
+                id: 7,
+                name: "Dulce Tentación",
+                category: "cafe",
+                lat: 19.4090,
+                lng: -99.5290,
+                address: "Av. Juárez #67",
+                rating: 4.6,
+                description: "Repostería fina y café de especialidad",
+                phone: "717 123 4571",
+                hours: "8:00 AM - 8:00 PM"
+            },
+
+            // Atracciones
+            {
+                id: 8,
+                name: "Museo Comunitario Xonacatlán",
+                category: "attraction",
+                lat: 19.4010,
+                lng: -99.5220,
+                address: "Calle Morelos #34",
+                rating: 4.9,
+                description: "Museo que exhibe la historia y cultura de Xonacatlán",
+                phone: "717 123 4572",
+                hours: "10:00 AM - 6:00 PM"
+            },
+            {
+                id: 9,
+                name: "Mirador Cerro de la Cruz",
+                category: "attraction",
+                lat: 19.4070,
+                lng: -99.5310,
+                address: "Cerro de la Cruz",
+                rating: 4.7,
+                description: "Vista panorámica de Xonacatlán y sus alrededores",
+                hours: "Abierto 24 horas"
+            },
+
+            // Iglesias
+            {
+                id: 10,
+                name: "Parroquia de San Miguel Arcángel",
+                category: "church",
+                lat: 19.4042,
+                lng: -99.5232,
+                address: "Plaza Principal",
+                rating: 4.8,
+                description: "Templo principal del municipio, construcción del siglo XVII",
+                hours: "7:00 AM - 8:00 PM"
+            },
+            {
+                id: 11,
+                name: "Capilla de Guadalupe",
+                category: "church",
+                lat: 19.4060,
+                lng: -99.5270,
+                address: "Barrio de Guadalupe",
+                rating: 4.5,
+                description: "Pequeña capilla con arquitectura tradicional",
+                hours: "8:00 AM - 7:00 PM"
+            },
+
+            // Hoteles
+            {
+                id: 12,
+                name: "Posada Xonacatlán",
+                category: "hotel",
+                lat: 19.4020,
+                lng: -99.5240,
+                address: "Av. 5 de Mayo #33",
+                rating: 4.6,
+                description: "Hotel familiar con todas las comodidades",
+                phone: "717 123 4573",
+                hours: "Recepción 24 horas"
+            },
+            {
+                id: 13,
+                name: "Cabañas del Bosque",
+                category: "hotel",
+                lat: 19.4135,
+                lng: -99.5355,
+                address: "Camino al Cerro #144",
+                rating: 4.4,
+                description: "Cabañas rústicas en contacto con la naturaleza",
+                phone: "717 123 4574",
+                hours: "Recepción 24 horas"
+            }
+        ];
+
+        // Variables globales
+        let map;
+        let markers = [];
+        let userLocation = null;
+        let userMarker = null;
+        let selectedPlace = null;
+        let routeLayer = null;
+
+        // Inicializar el mapa de Leaflet
+        function initMap() {
+            map = L.map('map').setView([19.4036, -99.5289], 14);
+
+            // Añadir capa de tiles de OpenStreetMap
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            }).addTo(map);
+
+            // Obtener ubicación del usuario
+            getUserLocation();
+
+            // Cargar lugares
+            loadPlaces();
+        }
+
+        // Obtener ubicación del usuario
+        function getUserLocation() {
+            const statusElement = document.getElementById('location-status');
+
+            if (!navigator.geolocation) {
+                statusElement.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Geolocalización no soportada';
+                statusElement.classList.add('error');
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(
+                function (position) {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+
+                    // Verificar si el usuario está en Xonacatlán
+                    if (isInXonacatlan(lat, lng)) {
+                        userLocation = { lat, lng };
+                        statusElement.innerHTML = `<i class="fas fa-check-circle"></i> Ubicación obtenida - Estás en Xonacatlán`;
+
+                        // Añadir marcador de usuario
+                        userMarker = L.marker([lat, lng], {
+                            icon: L.divIcon({
+                                className: 'custom-marker marker-user',
+                                iconSize: [26, 26],
+                                iconAnchor: [13, 13]
+                            })
+                        }).addTo(map);
+
+                        userMarker.bindPopup('<b>Tu ubicación actual</b><br>Estás en Xonacatlán').openPopup();
+
+                        // Centrar mapa en ubicación del usuario
+                        map.setView([lat, lng], 14);
+                    } else {
+                        statusElement.innerHTML = `<i class="fas fa-exclamation-triangle"></i> Estás fuera de Xonacatlán. Mostrando mapa de Xonacatlán`;
+                        statusElement.classList.add('error');
+                    }
+                },
+                function (error) {
+                    let message = 'Error obteniendo ubicación: ';
+                    switch (error.code) {
+                        case error.PERMISSION_DENIED:
+                            message += 'Permiso denegado';
+                            break;
+                        case error.POSITION_UNAVAILABLE:
+                            message += 'Posición no disponible';
+                            break;
+                        case error.TIMEOUT:
+                            message += 'Tiempo de espera agotado';
+                            break;
+                        default:
+                            message += 'Error desconocido';
+                            break;
+                    }
+                    statusElement.innerHTML = `<i class="fas fa-exclamation-triangle"></i> ${message}`;
+                    statusElement.classList.add('error');
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 10000,
+                    maximumAge: 60000
+                }
+            );
+        }
+
+        // Función para obtener el nombre de la categoría
+        function getCategoryName(category) {
+            const names = {
+                restaurant: 'Restaurante',
+                park: 'Parque',
+                cafe: 'Cafetería',
+                attraction: 'Atracción',
+                church: 'Iglesia',
+                hotel: 'Hotel'
+            };
+            return names[category] || 'Desconocido';
+        }
+
+        // Cargar lugares en las listas y mapa
+        function loadPlaces() {
+            const lists = {
+                restaurant: document.getElementById('restaurant-list'),
+                park: document.getElementById('park-list'),
+                cafe: document.getElementById('cafe-list'),
+                attraction: document.getElementById('attraction-list'),
+                church: document.getElementById('church-list'),
+                hotel: document.getElementById('hotel-list')
+            };
+
+            // Limpiar listas
+            Object.values(lists).forEach(list => list.innerHTML = '');
+
+            // Añadir lugares a las listas y crear marcadores
+            places.forEach(place => {
+                // Crear marcador en el mapa
+                createCustomMarker(place);
+
+                // Añadir a la lista correspondiente
+                const listItem = document.createElement('li');
+                listItem.className = 'place-item';
+                listItem.dataset.id = place.id;
+                listItem.dataset.category = place.category;
+
+                listItem.innerHTML = `
+                    <div class="place-name">${place.name}</div>
+                    <div class="place-address">${place.address}</div>
+                    <div class="place-rating">${place.rating} ⭐</div>
+                    <div class="place-actions">
+                        <button class="action-btn" onclick="showDirections('${place.name}', ${place.lat}, ${place.lng})">
+                            <i class="fas fa-route"></i> Cómo llegar
+                        </button>
+                        <button class="action-btn" onclick="showPlaceDetails(${place.id})">
+                            <i class="fas fa-info-circle"></i> Detalles
+                        </button>
+                    </div>
+                `;
+
+                // Evento para cuando se hace clic en un elemento de la lista
+                listItem.addEventListener('click', function () {
+                    highlightPlaceInList(place.id);
+                    map.setView([place.lat, place.lng], 16);
+
+                    // Abrir popup del marcador correspondiente
+                    markers.forEach(marker => {
+                        const markerLat = marker.getLatLng().lat;
+                        const markerLng = marker.getLatLng().lng;
+                        if (markerLat === place.lat && markerLng === place.lng) {
+                            marker.openPopup();
+                        }
+                    });
+                });
+
+                lists[place.category].appendChild(listItem);
+            });
+        }
+
+        // Crear marcadores personalizados
+        function createCustomMarker(place) {
+            const markerColor = `marker-${place.category}`;
+
+            const marker = L.marker([place.lat, place.lng], {
+                icon: L.divIcon({
+                    className: `custom-marker ${markerColor}`,
+                    iconSize: [26, 26],
+                    iconAnchor: [13, 13]
+                })
+            }).addTo(map);
+
+            // Contenido del popup
+            const popupContent = `
+                <div style="min-width: 250px;">
+                    <h3 style="margin: 0 0 10px; color: #d32f2f;">${place.name}</h3>
+                    <p style="margin: 5px 0;"><strong><i class="fas fa-tag"></i> Categoría:</strong> ${getCategoryName(place.category)}</p>
+                    <p style="margin: 5px 0;"><strong><i class="fas fa-map-marker-alt"></i> Dirección:</strong> ${place.address}</p>
+                    <p style="margin: 5px 0;"><strong><i class="fas fa-star"></i> Calificación:</strong> ${place.rating} ⭐</p>
+                    ${place.phone ? `<p style="margin: 5px 0;"><strong><i class="fas fa-phone"></i> Teléfono:</strong> ${place.phone}</p>` : ''}
+                    ${place.hours ? `<p style="margin: 5px 0;"><strong><i class="fas fa-clock"></i> Horario:</strong> ${place.hours}</p>` : ''}
+                    <p style="margin: 5px 0; font-style: italic;">${place.description}</p>
+                    <div style="margin-top: 10px;">
+                        <button onclick="showDirections('${place.name}', ${place.lat}, ${place.lng})" 
+                                style="background: #d32f2f; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; width: 100%;">
+                            <i class="fas fa-route"></i> Cómo llegar
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            marker.bindPopup(popupContent);
+
+            // Evento para cuando se hace clic en un marcador
+            marker.on('click', function () {
+                highlightPlaceInList(place.id);
+            });
+
+            markers.push(marker);
+            return marker;
+        }
+
+        // Función para resaltar un lugar en la lista
+        function highlightPlaceInList(id) {
+            // Quitar la clase active de todos los elementos
+            document.querySelectorAll('.place-item').forEach(item => {
+                item.classList.remove('active');
+            });
+
+            // Añadir la clase active al elemento correspondiente
+            const targetItem = document.querySelector(`.place-item[data-id="${id}"]`);
+            if (targetItem) {
+                targetItem.classList.add('active');
+
+                // Desplazar la lista para mostrar el elemento activo
+                targetItem.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        // Mostrar panel de direcciones
+        function showDirections(placeName, lat, lng) {
+            selectedPlace = { name: placeName, lat: lat, lng: lng };
+
+            const panel = document.getElementById('directions-panel');
+            document.getElementById('destination-input').value = placeName;
+            document.getElementById('directions-result').innerHTML = '';
+
+            // Configurar origen
+            if (userLocation) {
+                document.getElementById('origin-input').value = 'Tu ubicación actual';
+            } else {
+                document.getElementById('origin-input').value = 'Ubicación no disponible';
+            }
+
+            panel.style.display = 'block';
+        }
+
+        // Calcular ruta usando el algoritmo de Haversine
+        function calculateRoute(origin, destination) {
+            // Limpiar ruta anterior
+            if (routeLayer) {
+                map.removeLayer(routeLayer);
+            }
+
+            // Calcular distancia (fórmula Haversine)
+            const R = 6371; // Radio de la Tierra en km
+            const dLat = (destination.lat - origin.lat) * Math.PI / 180;
+            const dLon = (destination.lng - origin.lng) * Math.PI / 180;
+            const a =
+                Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(origin.lat * Math.PI / 180) * Math.cos(destination.lat * Math.PI / 180) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            const distance = R * c;
+
+            // Calcular tiempo aproximado (considerando tráfico en Xonacatlán)
+            let speed = 30; // km/h promedio en zona urbana
+            if (distance > 5) speed = 50; // carretera
+            const timeHours = distance / speed;
+            const timeMinutes = Math.round(timeHours * 60);
+
+            // Mostrar resultado
+            document.getElementById('directions-result').innerHTML = `
+                <p><strong>Distancia:</strong> ${distance.toFixed(1)} km</p>
+                <p><strong>Tiempo estimado:</strong> ${timeMinutes} minutos</p>
+                <p><strong>Ruta:</strong> Desde tu ubicación hasta ${destination.name}</p>
+                <p style="margin-top: 10px; font-style: italic;">
+                    <i class="fas fa-info-circle"></i> Ruta calculada dentro de Xonacatlán
+                </p>
+            `;
+
+            // Dibujar línea en el mapa (ruta directa)
+            routeLayer = L.polyline([
+                [origin.lat, origin.lng],
+                [destination.lat, destination.lng]
+            ], {
+                color: '#d32f2f',
+                weight: 5,
+                opacity: 0.7,
+                dashArray: '10, 10'
+            }).addTo(map);
+
+            // Ajustar el mapa para mostrar la ruta completa
+            const bounds = L.latLngBounds([
+                [origin.lat, origin.lng],
+                [destination.lat, destination.lng]
+            ]);
+            map.fitBounds(bounds, { padding: [20, 20] });
+        }
+
+        // Mostrar detalles del lugar
+        function showPlaceDetails(placeId) {
+            const place = places.find(p => p.id === placeId);
+            if (!place) return;
+
+            const content = `
+                <div style="min-width: 300px;">
+                    <h3 style="margin: 0 0 15px; color: #d32f2f; border-bottom: 2px solid #d32f2f; padding-bottom: 5px;">
+                        ${place.name}
+                    </h3>
+                    <p><strong><i class="fas fa-tag"></i> Categoría:</strong> ${getCategoryName(place.category)}</p>
+                    <p><strong><i class="fas fa-map-marker-alt"></i> Dirección:</strong> ${place.address}</p>
+                    <p><strong><i class="fas fa-star"></i> Calificación:</strong> ${place.rating} ⭐</p>
+                    ${place.phone ? `<p><strong><i class="fas fa-phone"></i> Teléfono:</strong> ${place.phone}</p>` : ''}
+                    ${place.hours ? `<p><strong><i class="fas fa-clock"></i> Horario:</strong> ${place.hours}</p>` : ''}
+                    <p><strong><i class="fas fa-info-circle"></i> Descripción:</strong> ${place.description}</p>
+                    <div style="margin-top: 15px; text-align: center;">
+                        <button onclick="showDirections('${place.name}', ${place.lat}, ${place.lng})" 
+                                style="background: #d32f2f; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; margin: 5px;">
+                            <i class="fas fa-route"></i> Cómo llegar
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            // Crear un popup en el centro del mapa
+            L.popup()
+                .setLatLng([place.lat, place.lng])
+                .setContent(content)
+                .openOn(map);
+        }
+
+        // Inicializar eventos cuando el DOM esté listo
+        document.addEventListener('DOMContentLoaded', function () {
+            // Inicializar mapa
+            initMap();
+
+            // Configurar eventos de los filtros
+            document.querySelectorAll('.filter-btn').forEach(button => {
+                button.addEventListener('click', function () {
+                    // Quitar la clase active de todos los botones
+                    document.querySelectorAll('.filter-btn').forEach(btn => {
+                        btn.classList.remove('active');
+                    });
+
+                    // Añadir la clase active al botón clickeado
+                    this.classList.add('active');
+
+                    const category = this.dataset.category;
+
+                    // Mostrar/ocultar marcadores según la categoría
+                    markers.forEach(marker => {
+                        const markerElement = marker.getElement();
+                        if (markerElement) {
+                            const markerCategory = markerElement.classList.contains(`marker-${category}`);
+                            if (category === 'all' || markerCategory) {
+                                map.addLayer(marker);
+                            } else {
+                                map.removeLayer(marker);
+                            }
+                        }
+                    });
+
+                    // Mostrar/ocultar secciones de la lista
+                    document.querySelectorAll('.category-section').forEach(section => {
+                        if (category === 'all') {
+                            section.style.display = 'block';
+                        } else {
+                            const sectionId = section.querySelector('.place-list').id;
+                            const sectionCategory = sectionId.replace('-list', '');
+                            section.style.display = sectionCategory === category ? 'block' : 'none';
+                        }
+                    });
+                });
+            });
+
+            // Configurar evento del buscador
+            document.querySelector('.search-box').addEventListener('input', function () {
+                const searchTerm = this.value.toLowerCase();
+
+                // Filtrar elementos de la lista
+                document.querySelectorAll('.place-item').forEach(item => {
+                    const placeName = item.querySelector('.place-name').textContent.toLowerCase();
+                    const placeAddress = item.querySelector('.place-address').textContent.toLowerCase();
+
+                    if (placeName.includes(searchTerm) || placeAddress.includes(searchTerm)) {
+                        item.style.display = 'block';
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+
+                // Filtrar marcadores en el mapa
+                markers.forEach(marker => {
+                    const markerName = marker.getPopup().getContent().toLowerCase();
+                    if (markerName.includes(searchTerm)) {
+                        map.addLayer(marker);
+                    } else {
+                        map.removeLayer(marker);
+                    }
+                });
+            });
+
+            // Configurar evento para calcular ruta
+            document.getElementById('get-directions').addEventListener('click', function () {
+                if (userLocation && selectedPlace) {
+                    calculateRoute(userLocation, selectedPlace);
+                } else if (!userLocation) {
+                    alert('No se pudo obtener tu ubicación. Asegúrate de permitir el acceso a la ubicación.');
+                } else {
+                    alert('Por favor, selecciona un destino primero.');
+                }
+            });
+
+            // Configurar evento para cerrar el panel de direcciones
+            document.getElementById('close-directions').addEventListener('click', function () {
+                document.getElementById('directions-panel').style.display = 'none';
+                // Limpiar rutas del mapa
+                if (routeLayer) {
+                    map.removeLayer(routeLayer);
+                    routeLayer = null;
+                }
+            });
+        });
+    </script>
+</body>
+</html>

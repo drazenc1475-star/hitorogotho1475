@@ -1,0 +1,209 @@
+
+/* 1. Estilos para la Barra de Navegación (.navbar) y Footer */
+.navbar {
+  /* Aplicación del degradado rojo solicitado y la sombra */
+  background: linear-gradient(90deg, #000000, #ff3c3c);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.footer-red {
+  /* Estilo para el footer, haciendo juego con el color principal */
+  background-color: #cc0000;
+}
+
+
+/* 2. Estructura de la cuadrícula de tarjetas */
+.creator-grid {
+  display: grid;
+  /* Configuración base para móviles (una columna) */
+  grid-template-columns: repeat(1, 1fr);
+  gap: 2rem; /* Espaciado entre las tarjetas */
+}
+
+/* Adaptación para tablets (2 columnas) */
+@media (min-width: 640px) { /* sm breakpoint en Tailwind */
+  .creator-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Adaptación para escritorios (4 columnas) */
+@media (min-width: 1024px) { /* lg breakpoint en Tailwind */
+  .creator-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* 3. Estilos de la Tarjeta de Creador (.creator-card) */
+
+.creator-card {
+  /* Define un tamaño mínimo para que la tarjeta se vea bien */
+  min-height: 200px;
+  /* Habilita las transiciones para la altura y el sombreado */
+  transition: all 0.5s ease-in-out; 
+}
+
+.creator-card .card-content {
+  /* Oculta inicialmente la descripción y los links sociales */
+  max-height: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: max-height 0.5s ease-out, opacity 0.5s ease-out, padding 0.5s ease-out;
+}
+
+/* 4. Estado Activo de la Tarjeta (.creator-card.active) */
+
+.creator-card.active {
+  /* Cuando la tarjeta está activa, puede cambiar su sombra o fondo si se desea, 
+     pero las clases de Tailwind (shadow-lg) ya manejan la mayoría de los efectos. */
+  /* Por ejemplo, podrías agregar un borde sutil para enfatizar: */
+  border: 1px solid #ff000020;
+}
+
+.creator-card.active .card-content {
+  /* Muestra el contenido oculto */
+  max-height: 500px; /* Suficiente altura para asegurar que todo el contenido se muestre */
+  opacity: 1;
+  visibility: visible;
+  /* Vuelve a aplicar padding para que el contenido se vea bien */
+  padding-top: 1.5rem !important; 
+}
+
+/* Ajuste sutil para la imagen al estar activa (opcional) */
+.creator-card.active .card-header img {
+  transform: scale(1.05);
+  transition: transform 0.3s ease;
+}
+
+/* Ajuste de íconos SVG para mejor alineación si es necesario */
+.sci-links a svg {
+    display: block; /* Asegura que los SVGs se comporten como bloques */
+}
+
+/* Barra de navegación ROJA */
+nav {
+    background-color: #dc3545; /* Rojo */
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    padding: 10px 0;
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 1000;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+nav a {
+    color: #fff;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 18px;
+}
+
+nav a:hover {
+    text-decoration: underline;
+    color: #f8f9fa;
+}
+
+/* Añadir espacio al body para compensar la barra fija */
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: #f2e9db;
+    padding-top: 60px; /* Espacio para la barra fija */
+}
+
+/* Encabezado - ajustado por la barra fija */
+header {
+    background-color: #8b0000;
+    color: white;
+    padding: 10px 0;
+    text-align: center;
+    margin-top: 0;
+}
+
+/* Resto del CSS se mantiene igual */
+main {
+    text-align: center;
+    padding: 20px;
+}
+
+h2 {
+    font-size: 28px;
+    margin-bottom: 10px;
+}
+
+p {
+    font-size: 18px;
+    max-width: 800px;
+    margin: 0 auto 30px;
+}
+
+/* Carrusel */
+.carousel {
+    position: relative;
+    max-width: 900px;
+    margin: 0 auto;
+    overflow: hidden;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.3);
+}
+
+.carousel img {
+    width: 100%;
+    display: none;
+    height: 400px;
+    object-fit: cover;
+}
+
+.carousel img.active {
+    display: block;
+    animation: fade 1s ease-in-out;
+}
+
+/* Botones del carrusel */
+.carousel-buttons {
+    position: absolute;
+    top: 50%;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    transform: translateY(-50%);
+}
+
+.carousel-buttons button {
+    background-color: rgba(0,0,0,0.5);
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    cursor: pointer;
+    font-size: 20px;
+    border-radius: 5px;
+}
+
+.carousel-buttons button:hover {
+    background-color: rgba(0,0,0,0.8);
+}
+
+/* Animación de desvanecido */
+@keyframes fade {
+    from { opacity: 0.4; }
+    to { opacity: 1; }
+}
+
+footer {
+    background-color: #8b0000;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 15px 0;
+    font-size: 16px;
+    margin-top: auto;
+}
+
+footer p {
+    margin: 0;
+}

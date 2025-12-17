@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acceso</title>
+    <link rel="stylesheet" href="acceso.css">
+</head>
+<body>
+
+<div class="login-container">
+
+    <div class="img-box">
+        <!-- Cambia tu imagen AQUÍ -->
+        <img src="img/miimagen.png" alt="Logo">
+    </div>
+
+    <h2>Iniciar Sesión</h2>
+
+    <form action="php/acceso.php" method="POST">
+        <div class="input-group">
+            <label>Usuario</label>
+            <input type="text" name="usuario" required>
+        </div>
+
+        <div class="input-group">
+            <label>Contraseña</label>
+            <input type="password" name="password" required>
+        </div>
+
+        <button type="submit" class="btn">Entrar</button>
+    </form>
+
+</div>
+
+</body>
+</html>

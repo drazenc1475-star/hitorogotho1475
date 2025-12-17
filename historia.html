@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historia de Xonacatlán - Línea de Tiempo</title>
+    <!-- Incluye Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+
+        /* Colores base */
+        .bg-custom-dark-red { background-color: #630a10; }
+        .text-custom-yellow { color: #f9d423; }
+        .hover\:bg-custom-red-hover:hover { background-color: #991b1b; }
+
+        /* Estilos de Línea de Tiempo */
+        .timeline {
+            position: relative;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px 0;
+        }
+        .timeline::after {
+            content: '';
+            position: absolute;
+            width: 6px;
+            background-color: #991b1b;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            margin-left: -3px;
+        }
+        .timeline-container {
+            padding: 10px 40px;
+            position: relative;
+            background-color: inherit;
+            width: 50%;
+            opacity: 0; /* Inicialmente oculto para animación */
+            transform: translateY(20px);
+            transition: all 0.6s ease-in-out;
+        }
+        .timeline-container.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .hidden-event { display: none; } /* Para el filtro */
+
+        .timeline-container::after {
+            content: '';
+            position: absolute;
+            width: 25px;
+            height: 25px;
+            right: -17px;
+            background-color: white;
+            border: 4px solid #f97316;
+            top: 15px;
+            border-radius: 50%;
+            z-index: 1;
+        }
+        .left { left: 0; }
+        .right { left: 50; left: 50%; }
+        .left::after { left: unset; right: -17px; }
+        .right::after { left: -16px; }
+
+        /* Flechas */
+        .left .content::before {
+            content: " ";
+            height: 0; position: absolute; top: 22px; width: 0; z-index: 1; right: 30px;
+            border: medium solid white; border-width: 10px 0 10px 10px; border-color: transparent transparent transparent white;
+        }
+        .right .content::before {
+            content: " ";
+            height: 0; position: absolute; top: 22px; width: 0; z-index: 1; left: 30px;
+            border: medium solid white; border-width: 10px 10px 10px 0; border-color: transparent white transparent transparent;
+        }
+        
+        .filter-button.active {
+            background-color: #630a10; color: #f9d423; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+
+        @media screen and (max-width: 600px) {
+            .timeline::after { left: 31px; }
+            .timeline-container { width: 100%; padding-left: 70px; padding-right: 25px; }
+            .timeline-container::after { left: 15px; margin-left: 0; right: unset; }
+            .right { left: 0%; }
+            .left .content::before, .right .content::before { border: none; }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body class="antialiased pt-20">
+
+    <!-- NAVBAR -->
+    <nav class="bg-custom-dark-red shadow-lg fixed top-0 left-0 right-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex-shrink-0">
+                    <span class="text-xl font-extrabold text-custom-yellow flex items-center">
+                        <i class="fas fa-mountain mr-2"></i> Xonacatlán Interactivo
+                    </span>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4 text-sm font-medium">
+                        <a href="in.html" class="text-custom-yellow hover:bg-custom-red-hover px-3 py-2 rounded-md transition duration-150"><i class="fas fa-home mr-1"></i> Inicio</a>
+                        <a href="historia.html" class="text-custom-yellow bg-custom-red-hover px-3 py-2 rounded-md transition duration-150"><i class="fas fa-book-open mr-1"></i> Historias</a>
+                        <a href="NuestrosSitios.html" class="text-custom-yellow hover:bg-custom-red-hover px-3 py-2 rounded-md transition duration-150"><i class="fas fa-map-marker-alt mr-1"></i> Sitios</a>
+                        <a href="arte.html" class="text-custom-yellow hover:bg-custom-red-hover px-3 py-2 rounded-md transition duration-150"><i class="fas fa-utensils mr-1"></i> Cultura</a>
+                        <a href="reseña.php" class="text-custom-yellow hover:bg-custom-red-hover px-3 py-2 rounded-md transition duration-150"><i class="fas fa-comment mr-1"></i> Reseña</a>
+                        <a href="ventas1.html" class="text-custom-yellow hover:bg-custom-red-hover px-3 py-2 rounded-md transition duration-150"><i class="fas fa-shopping-cart mr-1"></i> Carrito</a>
+                        <a href="acercade.html" class="text-custom-yellow hover:bg-custom-red-hover px-3 py-2 rounded-md transition duration-150"><i class="fas fa-info-circle mr-1"></i> Acerca de</a>
+                    </div>
+                </div>
+                <div class="md:hidden">
+                    <button id="mobile-menu-button" class="text-custom-yellow hover:text-white p-2"><i class="fas fa-bars text-xl"></i></button>
+                </div>
+            </div>
+        </div>
+        <div id="mobile-menu" class="md:hidden hidden pb-2 bg-custom-dark-red">
+            <a href="in.html" class="block text-custom-yellow px-4 py-2">Inicio</a>
+            <a href="#" class="block text-custom-yellow px-4 py-2">Historias</a>
+            <!-- Más enlaces móviles aquí -->
+        </div>
+    </nav>
+
+    <!-- Header y Filtros -->
+    <div class="p-4 sm:p-8">
+        <header class="text-center mb-10 bg-white p-6 rounded-xl shadow-lg mt-4 border-t-4 border-yellow-500">
+            <h1 class="text-4xl font-extrabold text-gray-800 tracking-tight">Cronología de Xonacatlán</h1>
+            <p class="mt-2 text-xl text-gray-600">20 Momentos que forjaron nuestra identidad</p>
+            
+            <div class="mt-8 flex justify-center flex-wrap gap-2">
+                <button onclick="filterEvents('all', this)" class="filter-button active bg-yellow-400 text-gray-900 font-bold py-2 px-4 rounded-full hover:bg-yellow-500 shadow-md transition-transform transform hover:scale-105">Todos</button>
+                <button onclick="filterEvents('prehispanic', this)" class="filter-button bg-gray-200 text-gray-700 font-bold py-2 px-4 rounded-full hover:bg-gray-300 shadow-md">Prehispánico</button>
+                <button onclick="filterEvents('colonial', this)" class="filter-button bg-gray-200 text-gray-700 font-bold py-2 px-4 rounded-full hover:bg-gray-300 shadow-md">Colonial</button>
+                <button onclick="filterEvents('modern', this)" class="filter-button bg-gray-200 text-gray-700 font-bold py-2 px-4 rounded-full hover:bg-gray-300 shadow-md">Moderno</button>
+            </div>
+        </header>
+
+        <!-- INICIO DE LOS 20 CUADROS DE LÍNEA DE TIEMPO -->
+        <div class="timeline" id="timeline-events">
+
+            <!-- 1. Primeros Pobladores -->
+            <div class="timeline-container left" data-category="prehispanic">
+                <div class="content bg-white p-6 rounded-lg shadow-xl border-l-4 border-orange-500">
+                    <span class="text-xs font-bold text-orange-600 uppercase">Prehispánico - 1200 d.C.</span>
+                    <h2 class="text-xl font-bold text-gray-800 mt-1 mb-2">Los Asentamientos Otomíes</h2>
+                    <p class="text-gray-600 text-sm">Antes de los aztecas, la región fue habitada por el pueblo Otomí (Hñähñu), quienes establecieron las bases culturales en la zona montañosa y boscosa.</p>
+                </div>
+            </div>
+
+            <!-- 2. Dominio Azteca -->
+            <div class="timeline-container right" data-category="prehispanic">
+                <div class="content bg-white p-6 rounded-lg shadow-xl border-r-4 border-orange-500">
+                    <span class="text-xs font-bold text-orange-600 uppercase">Prehispánico - 1476</span>
+                    <h2 class="text-xl font-bold text-gray-800 mt-1 mb-2">Conquista de Axayácatl</h2>
+                    <img src="https://placehold.co/400x200/d97706/ffffff?text=Imperio+Azteca" class="w-full h-32 object-cover rounded mb-3">
+                    <p class="text-gray-600 text-sm">El Tlatoani Axayácatl conquista el Valle de Toluca, sometiendo a Xonacatlán al pago de tributos al imperio Mexica.</p>
+                </div>
+            </div>
+
+            <!-- 3. Etimología -->
+            <div class="timeline-container left" data-category="prehispanic">
+                <div class="content bg-white p-6 rounded-lg shadow-xl border-l-4 border-orange-500">
+                    <span class="text-xs font-bold text-orange-600 uppercase">Dato Curioso</span>
+                    <h2 class="text-xl font-bold text-gray-800 mt-1 mb-2">¿Qué significa Xonacatlán?</h2>
+                    <p class="text-gray-600 text-sm">Proviene del náhuatl: <strong>Xonacatl</strong> (Cebolla) y <strong>Tlan</strong> (Lugar/Entre). Literalmente: "Lugar entre las cebollas". El glifo representa tres cebollas silvestres.</p>
+                </div>
+            </div>
+
+            <!-- 4. La Conquista -->
+            <div class="timeline-container right" data-category="colonial">
+                <div class="content bg-white p-6 rounded-lg shadow-xl border-r-4 border-red-700">
+                    <span class="text-xs font-bold text-red-700 uppercase">Colonial - 1521</span>
+                    <h2 class="text-xl font-bold text-gray-800 mt-1 mb-2">Llegada de los Españoles</h2>
+                    <p class="text-gray-600 text-sm">Tras la caída de Tenochtitlán, Gonzalo de Sandoval dirige las incursiones al Valle de Matlatzinco, sometiendo a los pueblos de la zona.</p>
+                </div>
+            </div>
+
+            <!-- 5. Evangelización -->
+            <div class="timeline-container left" data-category="colonial">
+                <div class="content bg-white p-6 rounded-lg shadow-xl border-l-4 border-red-700">
+                    <span class="text-xs font-bold text-red-700 uppercase">Colonial - 1524</span>
+                    <h2 class="text-xl font-bold text-gray-800 mt-1 mb-2">Misiones Franciscanas</h2>
+                    <img src="https://placehold.co/400x200/991b1b/ffffff?text=Franciscanos" class="w-full h-32 object-cover rounded mb-3">
+                    <p class="text-gray-600 text-sm">Llegan los primeros frailes franciscanos para iniciar la conversión religiosa y organizar el trazado urbano de los pueblos de indios.</p>
+                </div>
+            </div>
+
+            <!-- 6. San Francisco de Asís -->
+            <div class="timeline-container right" data-category="colonial">
+                <div class="content bg-white p-6 rounded-lg shadow-xl border-r-4 border-red-700">
+                    <span class="text-xs font-bold text-red-700 uppercase">Colonial - Siglo XVI</span>
+                    <h2 class="text-xl font-bold text-gray-800 mt-1 mb-2">Construcción del Templo</h2>
+                    <p class="text-gray-600 text-sm">Se inicia la construcción de la Iglesia de San Francisco de Asís, patrono del pueblo. Su arquitectura mezcla estilos barrocos y mano de obra indígena.</p>
+                </div>
+            </div>
+
+            <!-- 7. La Encomienda -->
+            <div class="timeline-container left" data-category="colonial">
+                <div class="content bg-white p-6 rounded-lg shadow-xl border-l-4 border-red-700">
+                    <span class="text-xs font-bold text-red-700 uppercase">Colonial - 1540s</span>
+                    <h2 class="text-xl font-bold text-gray-800 mt-1 mb-2">Sistema de Encomiendas</h2>
+                    <p class="text-gray-600 text-sm">Xonacatlán es asignado como parte de la encomienda de Juan Gutiérrez Altamirano, primo de Hernán Cortés, ligándolo al Condado de Santiago Calimaya.</p>
+                </div>
+            </div>
+
+            <!-- 8. Independencia -->
+            <div class="timeline-container right" data-category="colonial">
+                <div class="content bg-white p-6 rounded-lg shadow-xl border-r-4 border-red-700">
+                    <span class="text-xs font-bold text-red-700 uppercase">Siglo XIX - 1810</span>
+                    <h2 class="text-xl font-bold text-gray-800 mt-1 mb-2">Paso de Insurgentes</h2>
+                    <p class="text-gray-600 text-sm">Durante la Guerra de Independencia, la zona vio el paso de tropas insurgentes rumbo a la Batalla del Monte de las Cruces.</p>
+                </div>
+            </div>
+
+            <!-- 9. Municipio Libre -->
+            <div class="timeline-container left" data-category="colonial">
+                <div class="content bg-white p-6 rounded-lg shadow-xl border-l-4 border-red-700">
+                    <span class="text-xs font-bold text-red-700 uppercase">Hito Histórico - 1820</span>
+                    <h2 class="text-xl font-bold text-gray-800 mt-1 mb-2">Creación del Municipio</h2>
+                    <p class="text-gray-600 text-sm">Bajo la Constitución de Cádiz, se decreta la creación oficial del municipio el <strong>19 de octubre de 1820</strong>.</p>
+                </div>
+            </div>
+
+            <!-- 10. Celso Vicencio -->
+            <div class="timeline-container right" data-category="colonial">
+                <div class="content bg-white p-6 rounded-lg shadow-xl border-r-4 border-red-700">
+                    <span class="text-xs font-bold text-red-700 uppercase">Siglo XIX - 1869</span>
+                    <h2 class="text-xl font-bold text-gray-800 mt-1 mb-2">El Benefactor</h2>
+                    <img src="https://placehold.co/400x200/555/fff?text=Celso+Vicencio" class="w-full h-32 object-cover rounded mb-3">
+                    <p class="text-gray-600 text-sm">Celso Vicencio Hernández lucha por la autonomía definitiva de Xonacatlán respecto a Otzolotepec. Es considerado el "Padre del Municipio".</p>
+                </div>
+            </div>
+
+            <!-- 11. Decreto 38 -->
+            <div class="timeline-container left" data-category="modern">
+                <div class="content bg-white p-6 rounded-lg shadow-xl border-l-4 border-blue-600">
+                    <span class="text-xs font-bold text-blue-600 uppercase">Siglo XIX - 1870</span>
+                    <h2 class="text-xl font-bold text-gray-800 mt-1 mb-2">Separación Definitiva</h2>
+                    <p class="text-gray-600 text-sm">El 18 de octubre se aprueba el Decreto No. 38, ratificando la separación política y territorial de sus vecinos.</p>
+                </div>
+            </div>
+
+            <!-- 12. Revolución Mexicana -->
+            <div class="timeline-container right" data-category="modern">
+                <div class="content bg-white p-6 rounded-lg shadow-xl border-r-4 border-blue-600">
+                    <span class="text-xs font-bold text-blue-600 uppercase">Siglo XX - 1910</span>
+                    <h2 class="text-xl font-bold text-gray-800 mt-1 mb-2">Ecos de la Revolución</h2>
+                    <p class="text-gray-600 text-sm">Campesinos locales se unen a la lucha armada buscando la restitución de tierras usurpadas por las haciendas cercanas.</p>
+                </div>
+            </div>
+
+            <!-- 13. Presencia Zapatista -->
+            <div class="timeline-container left" data-category="modern">
+                <div class="content bg-white p-6 rounded-lg shadow-xl border-l-4 border-blue-600">
+                    <span class="text-xs font-bold text-blue-600 uppercase">Siglo XX - 1915</span>
+                    <h2 class="text-xl font-bold text-gray-800 mt-1 mb-2">Genovevo de la O</h2>
+                    <img src="https://placehold.co/400x200/3b82f6/fff?text=Zapatistas" class="w-full h-32 object-cover rounded mb-3">
+                    <p class="text-gray-600 text-sm">Tropas del General zapatista Genovevo de la O establecen campamentos en los bosques de Xonacatlán durante su campaña en el Estado de México.</p>
+                </div>
+            </div>
+
+            <!-- 14. Reforma Agraria -->
+            <div class="timeline-container right" data-category="modern">
+                <div class="content bg-white p-6 rounded-lg shadow-xl border-r-4 border-blue-600">
+                    <span class="text-xs font-bold text-blue-600 uppercase">Siglo XX - 1929</span>
+                    <h2 class="text-xl font-bold text-gray-800 mt-1 mb-2">Creación de Ejidos</h2>
+                    <p class="text-gray-600 text-sm">Se formaliza la entrega de tierras ejidales a los campesinos de Xonacatlán y Mimiapan, transformando la economía local.</p>
+                </div>
+            </div>
+
+            <!-- 15. Nacimiento del Peluche -->
+            <div class="timeline-container left" data-category="modern">
+                <div class="content bg-white p-6 rounded-lg shadow-xl border-l-4 border-blue-600">
+                    <span class="text-xs font-bold text-blue-600 uppercase">Economía - Años 80</span>
+                    <h2 class="text-xl font-bold text-gray-800 mt-1 mb-2">La Ciudad del Peluche</h2>
+                    <p class="text-gray-600 text-sm">Inician los primeros talleres familiares de muñecos de peluche. Hoy, Xonacatlán produce el 70% de los peluches de México.</p>
+                </div>
+            </div>
+
+            <!-- 16. Modernización -->
+            <div class="timeline-container right" data-category="modern">
+                <div class="content bg-white p-6 rounded-lg shadow-xl border-r-4 border-blue-600">
+                    <span class="text-xs font-bold text-blue-600 uppercase">Siglo XX - Años 90</span>
+                    <h2 class="text-xl font-bold text-gray-800 mt-1 mb-2">Parque Industrial</h2>
+                    <p class="text-gray-600 text-sm">Se establece el Parque Industrial, atrayendo inversión y cambiando la vocación puramente agrícola del municipio.</p>
+                </div>
+            </div>
+
+            <!-- 17. Fiesta Patronal -->
+            <div class="timeline-container left" data-category="modern">
+                <div class="content bg-white p-6 rounded-lg shadow-xl border-l-4 border-blue-600">
+                    <span class="text-xs font-bold text-blue-600 uppercase">Tradición Anual</span>
+                    <h2 class="text-xl font-bold text-gray-800 mt-1 mb-2">4 de Octubre</h2>
+                    <img src="https://placehold.co/400x200/fcd34d/333?text=Fiesta+Patronal" class="w-full h-32 object-cover rounded mb-3">
+                    <p class="text-gray-600 text-sm">La fiesta en honor a San Francisco de Asís es la más grande, con fuegos artificiales, danzas de arrieros y moros y cristianos.</p>
+                </div>
+            </div>
+
+            <!-- 18. Feria del Peluche -->
+            <div class="timeline-container right" data-category="modern">
+                <div class="content bg-white p-6 rounded-lg shadow-xl border-r-4 border-blue-600">
+                    <span class="text-xs font-bold text-blue-600 uppercase">Siglo XXI - Turismo</span>
+                    <h2 class="text-xl font-bold text-gray-800 mt-1 mb-2">Expo Feria del Peluche</h2>
+                    <p class="text-gray-600 text-sm">Se instaura la feria anual para promover la artesanía local, atrayendo a miles de compradores mayoristas y turistas.</p>
+                </div>
+            </div>
+
+            <!-- 19. Récord Guinness -->
+            <div class="timeline-container left" data-category="modern">
+                <div class="content bg-white p-6 rounded-lg shadow-xl border-l-4 border-blue-600">
+                    <span class="text-xs font-bold text-blue-600 uppercase">Hito Mundial - 2019</span>
+                    <h2 class="text-xl font-bold text-gray-800 mt-1 mb-2">Osa "Xonita"</h2>
+                    <img src="https://placehold.co/400x200/ec4899/fff?text=Xonita+Récord" class="w-full h-32 object-cover rounded mb-3">
+                    <p class="text-gray-600 text-sm">Xonacatlán entra al libro Guinness al crear la osa de peluche más grande del mundo, con más de 20 metros de largo.</p>
+                </div>
+            </div>
+
+            <!-- 20. Actualidad -->
+            <div class="timeline-container right" data-category="modern">
+                <div class="content bg-white p-6 rounded-lg shadow-xl border-r-4 border-blue-600">
+                    <span class="text-xs font-bold text-blue-600 uppercase">2025</span>
+                    <h2 class="text-xl font-bold text-gray-800 mt-1 mb-2">Identidad Viva</h2>
+                    <p class="text-gray-600 text-sm">Hoy, Xonacatlán es un municipio vibrante que equilibra su herencia Otomí, su fe religiosa y su potencia industrial y artesanal.</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="bg-custom-dark-red mt-10 p-6 text-center text-white">
+        <p>© 2025 Municipio de Xonacatlán. Historia y Tradición.</p>
+        <div class="flex justify-center space-x-4 mt-4">
+            <i class="fab fa-facebook fa-lg hover:text-custom-yellow cursor-pointer"></i>
+            <i class="fab fa-instagram fa-lg hover:text-custom-yellow cursor-pointer"></i>
+            <i class="fab fa-twitter fa-lg hover:text-custom-yellow cursor-pointer"></i>
+        </div>
+    </footer>
+
+    <script>
+        // Lógica del Filtro y Animación de Scroll
+        function filterEvents(category, button) {
+            // Actualizar botones
+            document.querySelectorAll('.filter-button').forEach(btn => {
+                btn.classList.remove('active', 'bg-yellow-400', 'text-gray-900');
+                btn.classList.add('bg-gray-200', 'text-gray-700');
+            });
+            button.classList.add('active', 'bg-yellow-400', 'text-gray-900');
+            button.classList.remove('bg-gray-200', 'text-gray-700');
+
+            // Filtrar eventos
+            const events = document.querySelectorAll('.timeline-container');
+            events.forEach(event => {
+                const eventCat = event.getAttribute('data-category');
+                if (category === 'all' || eventCat === category) {
+                    event.classList.remove('hidden-event');
+                    setTimeout(() => event.classList.add('visible'), 50);
+                } else {
+                    event.classList.add('hidden-event');
+                    event.classList.remove('visible');
+                }
+            });
+        }
+
+        // Animación de entrada al hacer scroll
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.timeline-container').forEach(el => observer.observe(el));
+
+        // Menú móvil
+        document.getElementById('mobile-menu-button').addEventListener('click', () => {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        });
+    </script>
+</body>
+</html>

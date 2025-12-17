@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ticket — Peluches Alacrán</title>
+  <style>
+    :root{
+      --bg:#fff7fb;
+      --card:#fff;
+      --accent:#ffb6c1;
+      --accent-2:#a7e4d9;
+      --muted:#6b7280;
+      --radius:14px;
+    }
+    *{box-sizing:border-box;}
+    body{
+      margin:0;
+      font-family:Inter, system-ui, Arial, "Segoe UI", Roboto;
+      background: linear-gradient(180deg,#fff7fb 0%, #f7fcff 100%);
+      color:#102027;
+      padding:28px;
+      display:flex;
+      justify-content:center;
+      align-items:flex-start;
+      min-height:100vh;
+    }
+    .wrap{
+      background:var(--card);
+      border-radius:var(--radius);
+      box-shadow:0 6px 20px rgba(0,0,0,0.05);
+      padding:24px;
+      max-width:600px;
+      width:100%;
+    }
+    h1{
+      text-align:center;
+      font-size:24px;
+      margin-bottom:6px;
+      color:#333;
+    }
+    .muted{text-align:center;color:var(--muted);font-size:13px;margin-bottom:18px;}
+    .ticket{
+      border:1px dashed rgba(0,0,0,0.1);
+      border-radius:var(--radius);
+      padding:18px;
+      background:linear-gradient(180deg,rgba(167,228,217,0.08),rgba(255,182,193,0.06));
+    }
+    .ticket-header{text-align:center;margin-bottom:14px;}
+    .ticket-header h2{margin:0;font-size:20px;}
+    .line{display:flex;justify-content:space-between;font-size:14px;padding:4px 0;}
+    .line.total{font-weight:700;font-size:16px;border-top:1px dashed rgba(0,0,0,0.1);margin-top:8px;padding-top:8px;}
+    .items{margin:10px 0;border-top:1px dashed rgba(0,0,0,0.1);border-bottom:1px dashed rgba(0,0,0,0.1);}
+    .item{display:flex;justify-content:space-between;padding:4px 0;font-size:14px;}
+    .footer{text-align:center;margin-top:16px;font-size:13px;color:var(--muted);}
+    .btns{display:flex;justify-content:center;gap:10px;margin-top:16px;}
+    button{
+      border:0;
+      border-radius:10px;
+      padding:10px 16px;
+      cursor:pointer;
+      font-weight:600;
+      transition:0.2s;
+    }
+    .btn-print{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#072022;}
+    .btn-back{background:transparent;border:1px solid rgba(0,0,0,0.1);color:var(--muted);}
+    button:hover{opacity:0.9;}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>🧾 Ticket de compra</h1>
+    <div class="muted">Peluches Alacrán</div>
+
+    <div id="ticket" class="ticket">
+      <div class="ticket-header">
+        <h2 id="orderId">ID-XXXX</h2>
+        <div id="orderDate" style="font-size:13px;color:var(--muted)">Fecha: --/--/----</div>
+      </div>
+
+      <div class="line"><span>Cliente:</span> <span id="buyerName"></span></div>
+      <div class="line"><span>Teléfono:</span> <span id="buyerPhone"></span></div>
+      <div class="line"><span>Método de pago:</span> <span id="buyerPayment"></span></div>
+
+      <div class="items" id="itemsList"></div>
+
+      <div class="line"><span>Subtotal:</span> <span id="subtotal"></span></div>
+      <div class="line"><span>Envío:</span> <span id="shipping"></span></div>
+      <div class="line total"><span>Total:</span> <span id="total"></span></div>
+    </div>
+
+    <div class="btns">
+      <button class="btn-print" onclick="window.print()">🖨️ Imprimir / Descargar</button>
+      <button class="btn-back" onclick="location.href='ventas.html'">← Volver a tienda</button>
+    </div>
+
+    <div class="footer">Gracias por tu compra 💕<br>¡Esperamos que disfrutes tu peluche!</div>
+  </div>
+
+  <script>
+    const currency = v => new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(v);
+    const orderData = JSON.parse(sessionStorage.getItem('lastOrder')||'null');
+
+    if(!orderData){
+      document.querySelector('.wrap').innerHTML = '<h1>⚠️ No hay información de compra</h1><p style="text-align:center;color:#666;">Regresa a la tienda para realizar una compra.</p><div style="text-align:center;margin-top:12px;"><button onclick="location.href=\'ventas.html\'" style="padding:10px 20px;border-radius:10px;border:0;background:linear-gradient(90deg,#ffb6c1,#a7e4d9);cursor:pointer;">Volver a tienda</button></div>';
+    }else{
+      document.getElementById('orderId').textContent = orderData.id;
+      const date = new Date(orderData.createdAt);
+      const options = {year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit'};
+      document.getElementById('orderDate').textContent = 'Fecha: ' + date.toLocaleString('es-MX', options);
+
+      document.getElementById('buyerName').textContent = orderData.buyer.name;
+      document.getElementById('buyerPhone').textContent = orderData.buyer.phone;
+      document.getElementById('buyerPayment').textContent = orderData.buyer.payment;
+
+      const itemsEl = document.getElementById('itemsList');
+      itemsEl.innerHTML = orderData.items.map(it=>`
+        <div class="item">
+          <span>${it.name} x${it.qty}</span>
+          <span>${currency(it.subtotal)}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('subtotal').textContent = currency(orderData.subtotal);
+      document.getElementById('shipping').textContent = currency(orderData.shipping);
+      document.getElementById('total').textContent = currency(orderData.total);
+    }
+  </script>
+</body>
+</html>
+
+                  
